@@ -1,0 +1,27 @@
+# secrets / local config
+.env
+*.pem
+*.key
+.htpasswd
+
+# data
+db.sqlite3
+*.sqlite3
+backups/
+media/
+*.sql
+
+# logs / runtime
+*.log
+error_log
+tmp/
+__pycache__/
+*.pyc
+
+# generated
+staticfiles/
+
+# environments
+.venv/
+venv/
+.claude/settings.local.json

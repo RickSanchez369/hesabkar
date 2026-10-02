@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load dict_filters %}
+{% load format_filters %}
+
+{% block title %}داشبورد مدیریت کارگاه{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <!-- خوش آمدگویی -->
+  <div class="welcome-box">
+    <h2 class="fw-bold mb-3">👋 خوش آمدی {{ request.user.username }}</h2>
+    <p>از اینجا می‌توانید موجودی، فاکتورها و گزارش‌های مالی خود را مشاهده و مدیریت کنید.</p>
+  </div>
+
+  <hr>
+
+  <!-- بخش موجودی سنگ‌ها -->
+  <section class="section-block mt-4">
+    <h4 class="section-title mb-3">📦 موجودی سنگ‌ها</h4>
+
+    {% if stones %}
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>نام سنگ</th>
+            <th>موجودی (کارتن)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stone in stones %}
+          <tr>
+            <td>{{ stone.name }}</td>
+            <td>{{ stone.stock_box|smart_round }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="alert alert-warning">هیچ سنگی ثبت نشده است.</div>
+    {% endif %}
+  </section>
+
+  <hr>
+
+  <!-- لینک‌های سریع -->
+  <section class="quick-links mt-4">
+    <h4 class="section-title mb-3">🚀 دسترسی سریع</h4>
+    <div class="d-flex flex-wrap gap-3">
+      <a class="btn btn-outline-primary" href="{% url 'invoices' %}">🧾 فاکتور فروش</a>
+      <a class="btn btn-outline-success" href="{% url 'customers' %}">👤 مشتری‌ها</a>
+      <a class="btn btn-outline-danger" href="{% url 'expenses' %}">💰 هزینه‌ها</a>
+      <a class="btn btn-outline-warning" href="{% url 'inventory' %}">🏬 انبار</a>
+      <a class="btn btn-outline-info" href="{% url 'financial' %}">📊 گزارش مالی</a>
+      <a class="btn btn-outline-secondary" href="{% url 'download_backup' %}">📥 دانلود بکاپ دیتابیس</a>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- آخرین فاکتورهای فروش -->
+  <section class="section-block mt-4">
+    <h4 class="section-title mb-3">🧾 آخرین فاکتورهای فروش</h4>
+
+    {% if latest_invoices %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>تاریخ</th>
+              <th>مشتری</th>
+              <th>طرح</th>
+              <th>قواره</th>
+              <th>جمع کل</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for invoice in latest_invoices %}
+            <tr>
+              <td>{{ invoice.date }}</td>
+              <td>{{ invoice.customer.name }}</td>
+              <td>{{ invoice.design.title }}</td>
+              <td>{{ invoice.quantity }}</td>
+              <td>{{ invoice.total_price|comma }} تومان</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info text-center">هنوز فاکتوری ثبت نشده است.</div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // هر اسکریپت اختصاصی داشبورد را می‌توان اینجا اضافه کرد
+  document.addEventListener("DOMContentLoaded", function() {
+    console.log("Dashboard loaded successfully!");
+  });
+</script>
+{% endblock %}

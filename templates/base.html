@@ -1,0 +1,273 @@
+{% load static %}
+{% load humanize %}
+{% load dict_filters %}
+{% load format_filters %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+{% block title %}
+مدیریت کارگاه
+{% endblock %}
+</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ========================= -->
+<!-- Bootstrap RTL -->
+<!-- ========================= -->
+
+<link href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
+
+<!-- ========================= -->
+<!-- فونت فارسی -->
+<!-- ========================= -->
+
+<link href="{% static 'css/vazirmatn.css' %}"  rel="stylesheet">
+
+<!-- ========================= -->
+<!-- Persian Datepicker CSS -->
+<!-- ========================= -->
+
+<link rel="stylesheet"
+href="{% static 'css/persian-datepicker.min.css' %}">
+
+<!-- ========================= -->
+<!-- Select2 CSS -->
+<!-- ========================= -->
+
+<link href="{% static 'css/select2.min.css' %}"
+rel="stylesheet"/>
+
+<!-- ========================= -->
+<!-- استایل سفارشی -->
+<!-- ========================= -->
+
+<style>
+
+body{
+font-family:'Vazirmatn',sans-serif;
+background:#dee2e6;
+direction:rtl;
+}
+
+.nav-link.active{
+font-weight:bold;
+color:#0d6efd !important;
+}
+
+.navbar-brand{
+font-size:1.2rem;
+font-weight:bold;
+display:block;
+margin:0 auto;
+text-align:center;
+}
+
+.table th{
+white-space:nowrap;
+}
+
+@media (max-width:991px){
+
+.navbar-collapse{
+text-align:center;
+}
+
+.navbar-nav{
+width:100%;
+}
+
+.navbar-nav .nav-item{
+display:block;
+margin:0.5rem 0;
+}
+
+}
+
+</style>
+
+{% block extra_head %}
+{% endblock %}
+
+</head>
+
+<body>
+
+<!-- ========================= -->
+<!-- Navbar -->
+<!-- ========================= -->
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 sticky-top">
+
+<div class="container-fluid">
+
+<a class="navbar-brand fw-bold"
+href="{% url 'home' %}">
+💎🧵 مدیریت کارگاه
+</a>
+
+<button class="navbar-toggler"
+type="button"
+data-bs-toggle="collapse"
+data-bs-target="#mainNavbar">
+
+<span class="navbar-toggler-icon"></span>
+
+</button>
+
+<div class="collapse navbar-collapse justify-content-center"
+id="mainNavbar">
+
+<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'invoices' %}">
+🧾 فاکتور فروش
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'customers' %}">
+👤 مشتری‌ها
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'expenses' %}">
+💰 هزینه‌ها
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'inventory' %}">
+🏬 انبار
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'financial' %}">
+📊 گزارش مالی
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="{% url 'user_report' %}">
+📋 آمار کاربران
+</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link text-danger" href="{% url 'logout' %}">
+🚪 خروج
+</a>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</nav>
+
+<!-- ========================= -->
+<!-- Page Content -->
+<!-- ========================= -->
+
+<div class="container mt-4">
+
+{% block content %}
+{% endblock %}
+
+<div class="text-center mt-5">
+
+<a href="{% url 'home' %}"
+class="btn btn-outline-secondary">
+
+🏠 بازگشت به صفحه اصلی
+
+</a>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- Javascript Libraries -->
+<!-- ========================= -->
+
+<!-- jQuery (فقط یکبار) -->
+<script src="{% static 'js/jquery.min.js' %}"></script>
+
+<!-- Bootstrap -->
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+<!-- Persian Date -->
+<script src="{% static 'js/persian-date.min.js' %}"></script>
+
+<!-- Persian Datepicker -->
+<script src="{% static 'js/persian-datepicker.min.js' %}"></script>
+
+<!-- Select2 -->
+<script src="{% static 'js/select2.min.js' %}"></script>
+
+
+<!-- ========================= -->
+<!-- Global Javascript -->
+<!-- ========================= -->
+
+<script>
+
+$(function(){
+
+/* =============================
+فعال سازی تقویم شمسی
+============================= */
+
+$(".jalali-datepicker").persianDatepicker({
+
+format:"YYYY/MM/DD",
+
+autoClose:true,
+
+initialValue:false,
+
+observer:true,
+
+calendar:{
+persian:{
+locale:"fa"
+}
+}
+
+});
+
+
+/* =============================
+فعال سازی select2
+============================= */
+
+$("select").select2({
+
+width:'100%',
+
+dir:"rtl"
+
+});
+
+
+});
+
+</script>
+
+{% block extra_js %}
+{% endblock %}
+
+</body>
+</html>
