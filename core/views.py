@@ -18,6 +18,7 @@ from persiantools.jdatetime import JalaliDate
 import jdatetime
 from django.http import FileResponse, Http404
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 import os
 from django.core.paginator import Paginator
 from django.http import JsonResponse
@@ -875,6 +876,8 @@ def export_financial_report_docx(request):
 
 @login_required
 def download_backup(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     db_path = settings.DATABASES['default']['NAME']
 
     if os.path.exists(db_path):

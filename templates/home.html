@@ -54,7 +54,9 @@
       <a class="btn btn-outline-danger" href="{% url 'expenses' %}">💰 هزینه‌ها</a>
       <a class="btn btn-outline-warning" href="{% url 'inventory' %}">🏬 انبار</a>
       <a class="btn btn-outline-info" href="{% url 'financial' %}">📊 گزارش مالی</a>
+      {% if request.user.is_superuser %}
       <a class="btn btn-outline-secondary" href="{% url 'download_backup' %}">📥 دانلود بکاپ دیتابیس</a>
+      {% endif %}
     </div>
   </section>
 
