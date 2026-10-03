@@ -1,17 +1,8 @@
-﻿asgiref==3.8.1
-Django==4.2.2
+# Runtime dependencies (direct only). Supported Django range: 4.2 LTS .. 5.2 LTS.
+# Pin exactly on the server once its real versions are confirmed (see docs/DEPLOY.md).
+Django>=4.2.2,<5.3
 django-jalali==7.4.0
-django-jalali-date==1.1.4
-jalali_core==1.0.0
 jdatetime==5.2.0
-lxml==5.3.1
 persiantools==5.2.0
-psycopg2-binary==2.9.10
 python-docx==1.1.2
-pytz==2025.2
-sqlparse==0.5.3
-typing_extensions==4.13.1
-tzdata==2025.2
-dotenv
-python-decouple
-django-rosetta
+python-dotenv>=1.0,<2

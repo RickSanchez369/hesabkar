@@ -1,324 +1,75 @@
 {% extends "base.html" %}
-{% load humanize dict_filters %}  <!-- برای جداکننده هزارگان -->
-
-
-{% block title %}📊 گزارش مالی{% endblock %}
+{% load ui %}
+{% block title %}گزارش مالی{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h4 class="mb-4">📊 گزارش مالی</h4>
+<header class="page-head">
+  <div><div class="eyebrow"><i></i><span>گزارش</span></div><h1>گزارش مالی</h1></div>
+  {% if report %}<div class="head-actions"><a class="btn btn-primary" href="{% url 'financial_export' %}?report={{ report.id }}"><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg><span>خروجی Word</span></a></div>{% endif %}
+</header>
 
-    <!-- ✅ نمایش پیام موفقیت (در صورت وجود) -->
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+<form class="filters" method="post" action="{% url 'financial' %}" x-data="{rate:'{{ form_values.usd_rate|default:''|toman }}'}">
+  {% csrf_token %}
+  <div class="field half"><label for="start_date">از تاریخ</label><input class="in" id="start_date" name="start_date" value="{{ form_values.start_date|fadigits }}" placeholder="۱۴۰۵/۰۷/۰۱" inputmode="numeric" dir="ltr" required autocomplete="off"></div>
+  <div class="field half"><label for="end_date">تا تاریخ</label><input class="in" id="end_date" name="end_date" value="{{ form_values.end_date|fadigits }}" placeholder="۱۴۰۵/۰۷/۳۰" inputmode="numeric" dir="ltr" required autocomplete="off"></div>
+  <div class="field half"><label for="usd_rate">نرخ دلار <span class="muted">(تومان)</span></label><input class="in money" id="usd_rate" name="usd_rate" x-model="rate" @input="HK.formatMoneyInput($event.target); rate=$event.target.value" inputmode="numeric" dir="ltr" required placeholder="۱۰۰٬۰۰۰" autocomplete="off"></div>
+  <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>ساخت گزارش</span></button>
+</form>
 
-    <!-- ✅ فرم انتخاب بازه تاریخ و نرخ دلار -->
-    <div class="card shadow-sm rounded-4 mb-4">
-        <div class="card-body">
-            <form method="POST" class="row g-3 align-items-end">
-                {% csrf_token %}
+{% if report %}
+<dl class="kpis" style="margin-top:var(--space-5)" aria-label="خلاصه گزارش">
+  <div class="kpi"><dt>جمع فروش</dt><dd><span class="v num">{{ report.total_sales_amount|toman }}<small>تومان</small></span><span class="d"><span>{{ report.total_pieces_sold|fadigits }} قواره</span></span></dd></div>
+  <div class="kpi"><dt>هزینه سنگ‌ها</dt><dd><span class="v num">{{ report.total_stone_cost|toman }}<small>تومان</small></span></dd></div>
+  <div class="kpi"><dt>سایر هزینه‌ها</dt><dd><span class="v num">{{ report.total_expenses|toman }}<small>تومان</small></span></dd></div>
+  <div class="kpi {% if report.net_profit < 0 %}debt{% endif %}"><dt>سود خالص</dt><dd><span class="v num">{{ report.net_profit|toman }}<small>تومان</small></span></dd></div>
+</dl>
+<div class="sumstrip">
+  <span>دریافتی کل <b class="num">{{ total_received|toman }}</b> تومان</span>
+  <span class="owe">مانده بدهی بازه <b class="num">{{ total_unpaid|toman }}</b> تومان</span>
+  <span>بازه <b><bdi>{{ report.start_date|jdate }}</bdi> تا <bdi>{{ report.end_date|jdate }}</bdi></b></span>
+</div>
 
-                <!-- بازه تاریخ -->
-                <div class="col-md-4">
-                    <label class="form-label">از تاریخ</label>
-                    <input type="text" name="start_date" class="form-control jalali-datepicker" required
-                            value="{{ request.POST.start_date }}">
-                </div>
+<section class="mt" aria-labelledby="h-cust">
+  <div class="sec-head"><h2 id="h-cust">مشتریان دارای فاکتور</h2><span class="meta">{{ customers_data|length|fadigits }} مشتری</span></div>
+  {% for cid, data in customers_data.items %}
+  <details class="row">
+    <summary>
+      <div><b class="clip">{{ data.name }}</b></div>
+      <div class="col"><span class="col-h">قواره</span><span class="num">{{ data.total_quantity|qty }}</span></div>
+      <div class="col"><span class="col-h">پرداختی</span><span class="num">{{ data.total_paid|toman }}</span></div>
+      <div class="col"><span class="col-h">بدهی</span><span class="num {% if data.total_debt %}owe-text{% else %}zero{% endif %}" style="font-weight:700">{{ data.total_debt|toman_dash }}</span></div>
+      <svg class="icon twist" aria-hidden="true"><use href="#i-chl"/></svg>
+    </summary>
+    <div class="inner"><table class="ledger">
+      <thead><tr><th>تاریخ</th><th>شماره</th><th class="n">تعداد</th><th class="n">مبلغ کل</th><th class="n">پرداختی</th><th class="n">مانده</th></tr></thead>
+      <tbody>{% for inv in data.invoices %}<tr><td><bdi>{{ inv.date|jdate }}</bdi></td><td class="inv"><bdi>{{ inv.invoice_number }}</bdi></td><td class="n num">{{ inv.quantity|qty }}</td><td class="n num">{{ inv.total_price|toman }}</td><td class="n num">{{ inv.amount_paid|toman }}</td><td class="n num rem {% if inv.remaining_debt %}owe{% else %}zero{% endif %}">{{ inv.remaining_debt|toman_dash }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% empty %}<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg><div><b>فاکتوری در این بازه نیست</b></div></div>{% endfor %}
+</section>
 
-                <div class="col-md-4">
-                    <label class="form-label">تا تاریخ</label>
-                    <input type="text" name="end_date" class="form-control jalali-datepicker" required
-                            value="{{ request.POST.end_date }}">
-                </div>
+<div class="grid-2 mt">
+  <section aria-labelledby="h-exp">
+    <div class="sec-head"><h2 id="h-exp">هزینه‌های بازه</h2><span class="meta">{{ expenses|length|fadigits }} مورد</span></div>
+    {% if expenses %}<table class="ledger"><thead><tr><th>تاریخ</th><th>ثبت‌کننده</th><th>توضیح</th><th class="n">مبلغ</th></tr></thead>
+      <tbody>{% for e in expenses %}<tr><td><bdi>{{ e.date|jdate }}</bdi></td><td>{{ e.user.get_username|default:"—" }}</td><td><span class="clip">{{ e.note|default:"—" }}</span></td><td class="n num">{{ e.amount|toman }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">هزینه‌ای ثبت نشده.</p>{% endif %}
+  </section>
+  <section aria-labelledby="h-stone">
+    <div class="sec-head"><h2 id="h-stone">سنگ‌های مصرفی</h2><span class="meta">نرخ دلار <bdi class="num">{{ report.usd_rate|toman }}</bdi></span></div>
+    {% if stone_consumptions %}<table class="ledger"><thead><tr><th>تاریخ</th><th>سنگ</th><th class="n">کارتن</th><th class="n">هزینه</th></tr></thead>
+      <tbody>{% for s in stone_consumptions %}<tr><td><bdi>{{ s.date|jdate }}</bdi></td><td>{{ s.stone }}</td><td class="n num">{{ s.quantity|qty }}</td><td class="n num">{{ s.cost_toman|toman }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">مصرفی ثبت نشده.</p>{% endif %}
+  </section>
+</div>
 
-                <!-- نرخ دلار -->
-                <div class="col-md-3">
-                    <label class="form-label">نرخ دلار (تومان)</label>
-                    <input type="text" id="usd_rate_display" class="form-control" placeholder="مثلاً 52,300"
-                           value="{{ request.POST.usd_rate|default:'1'|add:0|floatformat:0|intcomma }}" required>
-                    <input type="hidden" name="usd_rate" id="usd_rate_real" value="{{ request.POST.usd_rate|default:'1' }}">
-                </div>
-
-                <div class="col-md-1 d-grid">
-                    <button type="submit" class="btn btn-primary">📊 مشاهده</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ✅ نمایش خلاصه گزارش فقط اگر report وجود دارد -->
-    {% if report %}
-        <!-- 📈 خلاصه گزارش مالی با استایل ترکیبی دکمه‌ها -->
-        <div class="bg-white rounded-3 shadow p-4 mb-5">
-            <h4 class="text-center fw-bold mb-4">📈 خلاصه گزارش مالی</h4>
-
-            <div class="row text-center fs-5">
-                <!-- قواره -->
-                <div class="col-md-3 mb-3">
-                    <div class="py-3 rounded-3 border btn-outline-secondary shadow-sm">
-                        مجموع قواره‌های فروخته‌شده<br>
-                        <strong class="text-dark">{{ report.total_pieces_sold|comma }}</strong>
-                    </div>
-                </div>
-                <!-- فروش -->
-                <div class="col-md-3 mb-3">
-                    <div class="py-3 rounded-3 border btn-outline-success shadow-sm">
-                        جمع کل فاکتورهای فروش<br>
-                        <strong class="text-success">{{ report.total_sales_amount|comma }} تومان</strong>
-                    </div>
-                </div>
-                <!-- هزینه سنگ -->
-                <div class="col-md-3 mb-3">
-                    <div class="py-3 rounded-3 border btn-outline-warning shadow-sm">
-                        جمع هزینه سنگ<br>
-                        <strong class="text-warning">{{ report.total_stone_cost|comma }} تومان</strong>
-                    </div>
-                </div>
-                <!-- سایر هزینه‌ها -->
-                <div class="col-md-3 mb-3">
-                    <div class="py-3 rounded-3 border btn-outline-danger shadow-sm">
-                        جمع سایر هزینه‌ها<br>
-                        <strong class="text-danger">{{ report.total_expenses|comma }} تومان</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- سود خالص -->
-            <div class="text-center mt-4 fs-4">
-                <span class="text-success fw-bold">💰 سود خالص:</span>
-                <strong class="text-success">{{ report.net_profit|comma }} تومان</strong>
-            </div>
-            <!-- نمایش دریافتی و بدهی -->
-            <div class="row text-center fs-5 mt-4">
-                <div class="col-md-6">
-                    <div class="py-3 rounded-3 border btn-outline-primary shadow-sm">
-                        💵 مجموع دریافتی‌ها (فاکتور + پرداخت دستی)<br>
-                        <strong class="text-primary">{{ total_received|comma }} تومان</strong>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="py-3 rounded-3 border btn-outline-danger shadow-sm">
-                        💸 مجموع بدهی‌های پرداخت‌نشده<br>
-                        <strong class="text-danger">{{ total_unpaid|comma }} تومان</strong>
-                    </div>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-
-    {% if report %}
-    <!-- 🧾 لیست مشتری‌هایی که در بازه فاکتور دارند -->
-    <h5 class="mb-3">🧾 مشتریان دارای فاکتور در بازه زمانی</h5>
-    <div style="max-height: 400px; overflow-y: auto;" class="border rounded-3 table-responsive shadow-sm mb-4">
-        <table class="table table-bordered align-middle text-center mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>مشتری</th>
-                    <th>مجموع قواره‌ها</th>
-                    <th>پرداختی</th>
-                    <th>بدهی</th>
-                    <th>جزئیات</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for cid, data in customers_data.items %}
-                <tr>
-                    <td>{{ data.name }}</td>
-                    <td>{{ data.total_quantity|comma }}</td>
-                    <td>{{ data.total_paid|comma }}</td>
-                    <td>{{ data.total_debt|comma }}</td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-info" data-bs-toggle="collapse" data-bs-target="#inv{{ cid }}">
-                            📋 مشاهده
-                        </button>
-                    </td>
-                </tr>
-                <tr class="collapse bg-light" id="inv{{ cid }}">
-                    <td colspan="5">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-bordered mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>تاریخ</th>
-                                        <th>شماره فاکتور</th>
-                                        <th>تعداد</th>
-                                        <th>مبلغ</th>
-                                        <th>پرداختی</th>
-                                        <th>بدهی</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for inv in data.invoices %}
-                                    <tr>
-                                        <td>{{ inv.date }}</td>
-                                        <td>{{ inv.invoice_number }}</td>
-                                        <td>{{ inv.quantity }}</td>
-                                        <td>{{ inv.total_price|comma }}</td>
-                                        <td>{{ inv.amount_paid|comma }}</td>
-                                        <td>{{ inv.remaining_debt|comma }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>    
-
-    <!-- ✅ جدول هزینه‌های انجام‌شده در بازه -->
-    <div class="card shadow-sm rounded-4 mb-4">
-        <div class="card-header">
-            <strong>💰 هزینه‌های انجام‌شده</strong>
-        </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover text-center align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>تاریخ</th>
-                        <th>کاربر</th>
-                        <th>مبلغ</th>
-                        <th>بابت</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for expense in expenses %}
-                        <tr>
-                            <td>{{ expense.date }}</td>
-                            <td>{{ expense.user.username }}</td>
-                            <td>{{ expense.amount|comma }}</td>
-                            <td>{{ expense.note }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="6" class="text-muted">هزینه‌ای در این بازه ثبت نشده است.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- ✅ جدول سنگ های مصرف شده در بازه -->
-    <h5 class="mt-5 mb-3">💎 سنگ‌های مصرف‌شده در بازه</h5>
-    <div class="table-responsive mb-4">
-        <table class="table table-bordered text-center align-middle shadow-sm">
-            <thead class="table-light">
-                <tr>
-                    <th>تاریخ</th>
-                    <th>نوع سنگ</th>
-                    <th>مقدار (کارتن)</th>
-                    <th>قیمت هر کارتن (دلار)</th>
-                    <th>هزینه کل (تومان)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in stone_consumptions %}
-                <tr>
-                    <td>{{ s.date }}</td>
-                    <td>{{ s.stone }}</td>
-                    <td>{{ s.quantity }}</td>
-                    <td>{{ s.price_usd }}</td>
-                    <td>{{ s.cost_toman|comma }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="text-muted">در این بازه هیچ مصرفی ثبت نشده است.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <!-- 👥 عملکرد کاربران در بازه گزارش مالی -->
-    <h5 class="mt-5 mb-3">👥 عملکرد کاربران</h5>
-    <div class="table-responsive">
-        <table class="table table-bordered text-center align-middle shadow-sm">
-            <thead class="table-light">
-                <tr>
-                    <th>نام کاربر</th>
-                    <th>💰 مجموع دریافتی</th>
-                    <th>💸 مجموع بدهی</th>
-                    <th>📄 تعداد چک</th>
-                    <th>📋 جزییات چک‌ها</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for uid, user in users_data.items %}
-                <tr>
-                    <td>{{ user.username }}</td>
-                    <td class="text-success fw-bold">{{ user.net_received|comma }} تومان</td>
-                    <td class="text-danger">{{ user.total_debt|comma }} تومان</td>
-                    <td>{{ user.check_count }}</td>
-                    <td>
-                        {% if user.check_count > 0 %}
-                        <button class="btn btn-sm btn-outline-info" data-bs-toggle="collapse" data-bs-target="#userChecks{{ uid }}">
-                            👁️ مشاهده
-                        </button>
-                        {% else %}
-                        <span class="text-muted">—</span>
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% if user.check_count > 0 %}
-                <tr class="collapse bg-light" id="userChecks{{ uid }}">
-                    <td colspan="5">
-                        <ul class="list-group text-start">
-                            {% for check in user.checks %}
-                            <li class="list-group-item">
-                                📅 <strong>تاریخ سررسید:</strong> {{ check.date }}<br>
-                                📝 <strong>توضیح:</strong> {{ check.note }}
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </td>
-                </tr>
-                {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <!-- ✅ دکمه ساده برای چاپ صفحه -->
-    <div class="text-center mt-4">
-        <a href="{% url 'financial_export' %}" class="btn btn-primary btn-lg">
-            📄 چاپ گزارش Word
-        </a>
-    </div>    
+<section class="mt" aria-labelledby="h-users">
+  <div class="sec-head"><h2 id="h-users">عملکرد کاربران</h2></div>
+  <table class="ledger"><thead><tr><th>کاربر</th><th class="n">دریافتی</th><th class="n">بدهی فاکتورها</th><th class="n">تعداد چک</th></tr></thead>
+    <tbody>{% for uid, u in users_data.items %}
+      <tr><td><b>{{ u.username }}</b>{% if u.checks %}<small>{% for ch in u.checks %}چک <bdi>{{ ch.date|jdate }}</bdi> · {{ ch.note }}{% if not forloop.last %} — {% endif %}{% endfor %}</small>{% endif %}</td>
+        <td class="n num">{{ u.net_received|toman_dash }}</td><td class="n num rem {% if u.total_debt %}owe{% else %}zero{% endif %}">{{ u.total_debt|toman_dash }}</td><td class="n num">{{ u.check_count|fadigits }}</td></tr>{% endfor %}
+    </tbody></table>
+</section>
 {% endif %}
-
-</div> <!-- پایان container -->
 {% endblock %}
-
-
-{% block extra_js %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const display = document.getElementById('usd_rate_display');
-        const real = document.getElementById('usd_rate_real');
-    
-        function syncUsdRate() {
-            const raw = display.value.replace(/,/g, '');
-            if (!isNaN(raw) && raw !== '') {
-                display.value = Number(raw).toLocaleString('en-US');
-                real.value = raw;
-            } else {
-                real.value = '';
-            }
-        }
-    
-        // 📌 اجرا در شروع صفحه (برای مقادیر پیش‌فرض)
-        syncUsdRate();
-    
-        // 📌 اجرا در زمان تایپ
-        display.addEventListener('input', syncUsdRate);
-    });
-</script>    
-{% endblock %}
-

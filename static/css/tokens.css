@@ -1,0 +1,77 @@
+/* Quiet Ledger — design tokens. Paper, ink, one vermilion. */
+@font-face{font-family:"Vazirmatn";src:url("../vendor/fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  /* paper & ink */
+  --color-bg:#F5F2EA;
+  --color-surface:#FBF9F4;
+  --color-surface-2:#EEEAE0;
+  --color-border:#CFC9BA;          /* hairline: 1.5:1 decorative rules */
+  --color-border-strong:#8A8472;   /* input boundaries: >= 3:1 */
+  --color-text:#16140F;
+  --color-text-muted:#5E5A4D;      /* 6.2:1 on bg */
+  --color-primary:#16140F;
+  --color-primary-contrast:#F5F2EA;
+  --color-accent:#C2301A;          /* vermilion, 4.9:1 on bg */
+  --color-accent-soft:#F3DDD5;
+  --color-success:#2F6B3E;
+  --color-warning:#8A5A00;
+  --color-danger:#B3261E;
+  --color-info:#2D5A7B;
+  --color-focus:#1B5FB4;
+
+  --radius-sm:2px; --radius-md:3px; --radius-lg:6px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:24px; --space-6:32px; --space-7:48px; --space-8:72px;
+
+  /* almost no shadow: only the drawer lifts */
+  --shadow-1:none;
+  --shadow-2:0 1px 0 rgba(22,20,15,.06);
+  --shadow-3:0 0 0 1px var(--color-border),0 24px 60px -12px rgba(22,20,15,.28);
+  --scrim:rgba(22,20,15,.38);
+
+  --font-sans:"Vazirmatn",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --text-xs:.8125rem; --text-sm:.875rem; --text-base:1rem; --text-lg:1.125rem;
+  --text-xl:1.3125rem; --text-2xl:1.75rem; --text-3xl:2.5rem;
+  --leading-tight:1.25; --leading-snug:1.5; --leading-normal:1.8; --leading-loose:2;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --dur-1:120ms; --dur-2:200ms;
+
+  --nav-w:224px;
+  --chart-ink:#16140F; --chart-grid:#D9D4C6;
+  color-scheme:light;
+}
+
+:root:not([data-theme="light"]){
+  /* dark follows the OS unless the user picked light */
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --color-bg:#14120E; --color-surface:#1B1914; --color-surface-2:#23201A;
+    --color-border:#3A362D; --color-border-strong:#8C8675;
+    --color-text:#F0ECE2; --color-text-muted:#A9A393;
+    --color-primary:#F0ECE2; --color-primary-contrast:#14120E;
+    --color-accent:#FF7358; --color-accent-soft:#3B211A;
+    --color-success:#6FBE86; --color-warning:#E3B04B; --color-danger:#FF8A80; --color-info:#7FB2D6;
+    --color-focus:#8CC4FF;
+    --shadow-2:0 1px 0 rgba(0,0,0,.4);
+    --shadow-3:0 0 0 1px var(--color-border),0 24px 60px -12px rgba(0,0,0,.7);
+    --scrim:rgba(0,0,0,.6);
+    --chart-ink:#F0ECE2; --chart-grid:#33302A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --color-bg:#14120E; --color-surface:#1B1914; --color-surface-2:#23201A;
+  --color-border:#3A362D; --color-border-strong:#8C8675;
+  --color-text:#F0ECE2; --color-text-muted:#A9A393;
+  --color-primary:#F0ECE2; --color-primary-contrast:#14120E;
+  --color-accent:#FF7358; --color-accent-soft:#3B211A;
+  --color-success:#6FBE86; --color-warning:#E3B04B; --color-danger:#FF8A80; --color-info:#7FB2D6;
+  --color-focus:#8CC4FF;
+  --shadow-2:0 1px 0 rgba(0,0,0,.4);
+  --shadow-3:0 0 0 1px var(--color-border),0 24px 60px -12px rgba(0,0,0,.7);
+  --scrim:rgba(0,0,0,.6);
+  --chart-ink:#F0ECE2; --chart-grid:#33302A;
+  color-scheme:dark;
+}

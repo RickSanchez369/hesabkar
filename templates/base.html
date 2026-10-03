@@ -1,273 +1,83 @@
-{% load static %}
-{% load humanize %}
-{% load dict_filters %}
-{% load format_filters %}
-
-<!DOCTYPE html>
+{% load static ui %}<!doctype html>
 <html lang="fa" dir="rtl">
-
 <head>
-
-<meta charset="UTF-8">
-
-<title>
-{% block title %}
-مدیریت کارگاه
-{% endblock %}
-</title>
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<!-- ========================= -->
-<!-- Bootstrap RTL -->
-<!-- ========================= -->
-
-<link href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
-
-<!-- ========================= -->
-<!-- فونت فارسی -->
-<!-- ========================= -->
-
-<link href="{% static 'css/vazirmatn.css' %}"  rel="stylesheet">
-
-<!-- ========================= -->
-<!-- Persian Datepicker CSS -->
-<!-- ========================= -->
-
-<link rel="stylesheet"
-href="{% static 'css/persian-datepicker.min.css' %}">
-
-<!-- ========================= -->
-<!-- Select2 CSS -->
-<!-- ========================= -->
-
-<link href="{% static 'css/select2.min.css' %}"
-rel="stylesheet"/>
-
-<!-- ========================= -->
-<!-- استایل سفارشی -->
-<!-- ========================= -->
-
-<style>
-
-body{
-font-family:'Vazirmatn',sans-serif;
-background:#dee2e6;
-direction:rtl;
-}
-
-.nav-link.active{
-font-weight:bold;
-color:#0d6efd !important;
-}
-
-.navbar-brand{
-font-size:1.2rem;
-font-weight:bold;
-display:block;
-margin:0 auto;
-text-align:center;
-}
-
-.table th{
-white-space:nowrap;
-}
-
-@media (max-width:991px){
-
-.navbar-collapse{
-text-align:center;
-}
-
-.navbar-nav{
-width:100%;
-}
-
-.navbar-nav .nav-item{
-display:block;
-margin:0.5rem 0;
-}
-
-}
-
-</style>
-
-{% block extra_head %}
-{% endblock %}
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<link rel="preload" href="{% static 'vendor/fonts/Vazirmatn-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("hk-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% include "components/_icons.html" %}
+<div class="shell">
+  <aside class="nav" id="nav" aria-label="منوی اصلی">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><b>{{ app_name }}</b><small>دفتر حساب کارگاه</small></div>
+      <button class="icon-btn nav-x" type="button" data-nav-close aria-label="بستن منو"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    {% regroup nav_items by group as nav_groups %}
+    {% for group in nav_groups %}
+    <div class="nav-group">
+      <div class="nav-label">{{ group.grouper }}</div>
+      {% for item in group.list %}
+      <a class="nav-i" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="#i-{{ item.icon }}"/></svg><span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="nav-foot">
+      <a class="nav-i nav-util" href="{% url 'download_backup' %}"><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg><span>دانلود پشتیبان</span></a>
+      <button class="nav-i nav-util" type="button" data-theme-toggle aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>حالت تیره</span></button>
+      <div class="nav-user">
+        <span class="avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+        <div><b>{{ request.user.get_username }}</b></div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="nav-i" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg><span>خروج</span></button>
+      </form>
+    </div>
+  </aside>
+  <div class="scrim"></div>
 
-<body>
-
-<!-- ========================= -->
-<!-- Navbar -->
-<!-- ========================= -->
-
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4 sticky-top">
-
-<div class="container-fluid">
-
-<a class="navbar-brand fw-bold"
-href="{% url 'home' %}">
-💎🧵 مدیریت کارگاه
-</a>
-
-<button class="navbar-toggler"
-type="button"
-data-bs-toggle="collapse"
-data-bs-target="#mainNavbar">
-
-<span class="navbar-toggler-icon"></span>
-
-</button>
-
-<div class="collapse navbar-collapse justify-content-center"
-id="mainNavbar">
-
-<ul class="navbar-nav me-auto mb-2 mb-lg-0">
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'invoices' %}">
-🧾 فاکتور فروش
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'customers' %}">
-👤 مشتری‌ها
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'expenses' %}">
-💰 هزینه‌ها
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'inventory' %}">
-🏬 انبار
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'financial' %}">
-📊 گزارش مالی
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link" href="{% url 'user_report' %}">
-📋 آمار کاربران
-</a>
-</li>
-
-<li class="nav-item">
-<a class="nav-link text-danger" href="{% url 'logout' %}">
-🚪 خروج
-</a>
-</li>
-
-</ul>
-
+  <div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><b>{{ app_name }}</b></div></div>
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="تغییر پوسته"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr">حالت تیره</span></button>
+    </header>
+    <main class="main" id="main">
+      {% if messages %}
+      <ul class="flash" role="status">
+        {% for message in messages %}
+        <li class="{{ message.tags }}"><svg class="icon" aria-hidden="true"><use href="#i-{% if message.tags == 'success' %}check{% else %}alert{% endif %}"/></svg><span>{{ message }}</span>
+          <button type="button" data-dismiss aria-label="بستن پیام"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </div>
 
-</div>
-
+<nav class="tabbar" aria-label="میان‌بر">
+  <a href="{% url 'home' %}"{% if current_nav == 'home' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>داشبورد</span></a>
+  <a href="{% url 'invoices' %}"{% if current_nav == 'invoices' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg><span>فاکتورها</span></a>
+  <button class="fab" type="button" hx-get="{% url 'invoice_new' %}" hx-target="#drawer-content" aria-label="فاکتور جدید"><span class="c"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span><small>جدید</small></button>
+  <a href="{% url 'customers' %}"{% if current_nav == 'customers' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>مشتریان</span></a>
+  <button type="button" data-nav-open aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span>بیشتر</span></button>
 </nav>
 
-<!-- ========================= -->
-<!-- Page Content -->
-<!-- ========================= -->
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="فرم">
+  <div id="drawer-content"></div>
+</aside>
 
-<div class="container mt-4">
-
-{% block content %}
-{% endblock %}
-
-<div class="text-center mt-5">
-
-<a href="{% url 'home' %}"
-class="btn btn-outline-secondary">
-
-🏠 بازگشت به صفحه اصلی
-
-</a>
-
-</div>
-
-</div>
-
-<!-- ========================= -->
-<!-- Javascript Libraries -->
-<!-- ========================= -->
-
-<!-- jQuery (فقط یکبار) -->
-<script src="{% static 'js/jquery.min.js' %}"></script>
-
-<!-- Bootstrap -->
-<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-
-<!-- Persian Date -->
-<script src="{% static 'js/persian-date.min.js' %}"></script>
-
-<!-- Persian Datepicker -->
-<script src="{% static 'js/persian-datepicker.min.js' %}"></script>
-
-<!-- Select2 -->
-<script src="{% static 'js/select2.min.js' %}"></script>
-
-
-<!-- ========================= -->
-<!-- Global Javascript -->
-<!-- ========================= -->
-
-<script>
-
-$(function(){
-
-/* =============================
-فعال سازی تقویم شمسی
-============================= */
-
-$(".jalali-datepicker").persianDatepicker({
-
-format:"YYYY/MM/DD",
-
-autoClose:true,
-
-initialValue:false,
-
-observer:true,
-
-calendar:{
-persian:{
-locale:"fa"
-}
-}
-
-});
-
-
-/* =============================
-فعال سازی select2
-============================= */
-
-$("select").select2({
-
-width:'100%',
-
-dir:"rtl"
-
-});
-
-
-});
-
-</script>
-
-{% block extra_js %}
-{% endblock %}
-
+{% block extra %}{% endblock %}
+<script src="{% static 'js/app.js' %}"></script>
+<script defer src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+<script defer src="{% static 'vendor/alpine/alpine.min.js' %}"></script>
 </body>
 </html>

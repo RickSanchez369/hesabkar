@@ -1,125 +1,79 @@
-from django.db.models.signals import post_save, post_delete, pre_save
+"""Keep derived data consistent no matter how rows are written (views, admin, shell).
+
+* Customer.total_debt / total_paid  <- aggregates of that customer's invoices
+* Stone.stock_box                   <- SUM(buy) - SUM(consume), applied as DB-side increments
+
+All handlers ignore `raw=True` (fixture loading / restores already contain the derived values).
+"""
+
+from django.db.models import F
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
-from django.db.models import Sum
-from threading import local
-from decimal import Decimal
 
-from .models import (
-    Invoice,
-    CustomerPayment,
-    InventoryTransaction,
-    Stone
-)
+from .models import Customer, InventoryTransaction, Invoice, Stone
 
-# حافظه موقتی برای ذخیره داده‌های قبل از ویرایش تراکنش انبار
-_thread_locals = local()
 
-# ----------------------------
-# 📌 سیگنال‌های مرتبط با فاکتور فروش
-# ----------------------------
+# ---------------------------------------------------------------- invoices -> customer totals
+@receiver(pre_save, sender=Invoice)
+def remember_previous_customer(sender, instance, raw=False, **kwargs):
+    instance._previous_customer_id = None
+    if instance.pk and not raw:
+        instance._previous_customer_id = (
+            Invoice.objects.filter(pk=instance.pk).values_list("customer_id", flat=True).first()
+        )
+
+
+def _sync_customers(*customer_ids):
+    for customer in Customer.objects.filter(pk__in={c for c in customer_ids if c}):
+        customer.recalculate_financials()
+
 
 @receiver(post_save, sender=Invoice)
+def sync_customer_after_invoice_save(sender, instance, raw=False, **kwargs):
+    if raw:
+        return
+    _sync_customers(instance.customer_id, getattr(instance, "_previous_customer_id", None))
+
+
 @receiver(post_delete, sender=Invoice)
-def update_customer_financials_after_invoice_change(sender, instance, **kwargs):
-    if instance.customer:
-        instance.customer.recalculate_financials()
+def sync_customer_after_invoice_delete(sender, instance, **kwargs):
+    _sync_customers(instance.customer_id)
 
 
-# ----------------------------
-# 📌 سیگنال‌های مرتبط با پرداخت مشتری
-# ----------------------------
+# ------------------------------------------------------ inventory transactions -> stone stock
+def _delta(tx_type, quantity):
+    return quantity if tx_type == InventoryTransaction.BUY else -quantity
 
-@receiver(post_save, sender=CustomerPayment)
-def update_invoice_and_customer_after_payment_save(sender, instance, created, **kwargs):
-    if instance.invoice:
-        invoice = instance.invoice
-        total_paid = CustomerPayment.objects.filter(invoice=invoice).aggregate(
-            total=Sum('amount'))['total'] or 0
-        invoice.remaining_debt = invoice.total_price - total_paid
-        invoice.save()
 
-        if invoice.customer:
-            invoice.customer.recalculate_financials()
+def _apply(stone_id, tx_type, quantity, sign):
+    """Add (sign=+1) or revert (sign=-1) one transaction's effect on a stone's stock."""
+    Stone.objects.filter(pk=stone_id).update(
+        stock_box=F("stock_box") + sign * _delta(tx_type, quantity)
+    )
 
-@receiver(post_delete, sender=CustomerPayment)
-def update_invoice_and_customer_after_payment_delete(sender, instance, **kwargs):
-    if instance.invoice:
-        invoice = instance.invoice
-        total_paid = CustomerPayment.objects.filter(invoice=invoice).aggregate(
-            total=Sum('amount'))['total'] or 0
-        invoice.remaining_debt = invoice.total_price - total_paid
-        invoice.save()
-
-        if invoice.customer:
-            invoice.customer.recalculate_financials()
-
-# ----------------------------
-# 📌 سیگنال‌های مرتبط با تراکنش انبار
-# ----------------------------
 
 @receiver(pre_save, sender=InventoryTransaction)
-def cache_old_transaction_before_update(sender, instance, **kwargs):
-    """
-    پیش از ذخیره، اطلاعات قبلی تراکنش را ذخیره کن
-    """
-    if instance.pk:
-        try:
-            old_instance = InventoryTransaction.objects.get(pk=instance.pk)
-            _thread_locals.old_transaction = {
-                'stone_id': old_instance.stone_id,
-                'quantity_box': old_instance.quantity_box,
-                'type': old_instance.type
-            }
-        except InventoryTransaction.DoesNotExist:
-            _thread_locals.old_transaction = None
-    else:
-        _thread_locals.old_transaction = None
+def remember_previous_transaction(sender, instance, raw=False, **kwargs):
+    instance._previous_state = None
+    if instance.pk and not raw:
+        instance._previous_state = (
+            InventoryTransaction.objects.filter(pk=instance.pk)
+            .values_list("stone_id", "type", "quantity_box")
+            .first()
+        )
 
 
 @receiver(post_save, sender=InventoryTransaction)
-def update_stone_stock_after_transaction_save(sender, instance, created, **kwargs):
-    """
-    پس از ذخیره تراکنش، موجودی سنگ را اصلاح کن (در هر دو حالت ایجاد و ویرایش)
-    """
-    if created:
-        # حالت ایجاد
-        if instance.type == 'buy':
-            instance.stone.stock_box += instance.quantity_box
-        elif instance.type == 'consume':
-            instance.stone.stock_box -= instance.quantity_box
-        instance.stone.save()
-    else:
-        old = getattr(_thread_locals, 'old_transaction', None)
-        if old:
-            # حذف اثر تراکنش قبلی
-            if old['stone_id'] == instance.stone.id:
-                if old['type'] == 'buy':
-                    instance.stone.stock_box -= old['quantity_box']
-                elif old['type'] == 'consume':
-                    instance.stone.stock_box += old['quantity_box']
-            else:
-                prev_stone = Stone.objects.get(pk=old['stone_id'])
-                if old['type'] == 'buy':
-                    prev_stone.stock_box -= old['quantity_box']
-                elif old['type'] == 'consume':
-                    prev_stone.stock_box += old['quantity_box']
-                prev_stone.save()
-
-        # اعمال تراکنش جدید
-        if instance.type == 'buy':
-            instance.stone.stock_box += instance.quantity_box
-        elif instance.type == 'consume':
-            instance.stone.stock_box -= instance.quantity_box
-        instance.stone.save()
+def update_stock_after_save(sender, instance, created, raw=False, **kwargs):
+    if raw:
+        return
+    previous = getattr(instance, "_previous_state", None)
+    if previous:
+        old_stone_id, old_type, old_quantity = previous
+        _apply(old_stone_id, old_type, old_quantity, -1)
+    _apply(instance.stone_id, instance.type, instance.quantity_box, +1)
 
 
 @receiver(post_delete, sender=InventoryTransaction)
-def update_stone_stock_after_transaction_delete(sender, instance, **kwargs):
-    """
-    پس از حذف تراکنش، موجودی سنگ را اصلاح کن
-    """
-    if instance.type == 'buy':
-        instance.stone.stock_box -= instance.quantity_box
-    elif instance.type == 'consume':
-        instance.stone.stock_box += instance.quantity_box
-    instance.stone.save()
+def update_stock_after_delete(sender, instance, **kwargs):
+    _apply(instance.stone_id, instance.type, instance.quantity_box, -1)

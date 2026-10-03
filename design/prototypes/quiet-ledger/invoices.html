@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاکتورها · دفتر حساب آریا</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2 .7 3.5 2.5 3.5 5.6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h17v13H3zM3 7l13-4v4M16 13.5h2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-5M12 16V7M16 16v-3M20 16V9"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12M17 8l4 4-4 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><path d="M2.5 5.5h19v13h-19zM2.5 10h19M6 15h4"/></symbol>
+<symbol id="i-stone" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9.5 4L8 9l4 11M14.5 4L16 9l-4 11"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 17.5v1"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z"/></symbol>
+<symbol id="i-chl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-empty" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 14h16M9 4v16"/></symbol>
+</defs></svg>
+<div class="shell">
+<aside class="nav" id="nav" aria-label="منوی اصلی">
+<div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><b>کارگاه سنگ‌بری آریا</b><small>دفتر حساب</small></div><button class="icon-btn nav-x" type="button" data-nav-close aria-label="بستن منو"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<div class="nav-group"><div class="nav-label">دفتر</div>
+<a class="nav-i" href="index.html"><svg class="icon " aria-hidden="true"><use href="#i-home"/></svg><span>داشبورد</span></a>
+<a class="nav-i" href="invoices.html" aria-current="page"><svg class="icon " aria-hidden="true"><use href="#i-doc"/></svg><span>فاکتورها</span><span class="count">۲</span></a>
+</div><div class="nav-group"><div class="nav-label">کارگاه</div>
+<a class="nav-i" href="#"><svg class="icon " aria-hidden="true"><use href="#i-users"/></svg><span>مشتریان</span></a>
+<a class="nav-i" href="#"><svg class="icon " aria-hidden="true"><use href="#i-box"/></svg><span>انبار سنگ</span></a>
+<a class="nav-i" href="#"><svg class="icon " aria-hidden="true"><use href="#i-wallet"/></svg><span>هزینه‌ها</span></a>
+</div><div class="nav-group"><div class="nav-label">گزارش</div>
+<a class="nav-i" href="#"><svg class="icon " aria-hidden="true"><use href="#i-chart"/></svg><span>گزارش مالی</span></a>
+<a class="nav-i" href="#"><svg class="icon " aria-hidden="true"><use href="#i-pulse"/></svg><span>آمار کاربران</span></a>
+</div><div class="nav-foot">
+<a class="nav-i nav-util" href="#"><svg class="icon " aria-hidden="true"><use href="#i-dl"/></svg><span>دانلود پشتیبان</span></a>
+<button class="nav-i nav-util" type="button" data-theme-toggle aria-pressed="false"><svg class="icon " aria-hidden="true"><use href="#i-moon"/></svg><span>حالت تیره</span></button>
+<div class="nav-user"><span class="avatar" aria-hidden="true">س</span><div><b>سینا</b><small>مدیر</small></div></div>
+<a class="nav-i" href="login.html"><svg class="icon " aria-hidden="true"><use href="#i-out"/></svg><span>خروج</span></a>
+</div></aside>
+<div class="scrim"></div>
+<div>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><b>کارگاه سنگ‌بری آریا</b></div></div><button class="icon-btn" type="button" data-nav-open aria-expanded="false" aria-controls="nav" aria-label="باز کردن منو"><svg class="icon " aria-hidden="true"><use href="#i-menu"/></svg></button></header>
+<main class="main" id="main">
+
+  <header class="page-head">
+    <div>
+      <div class="eyebrow"><i></i><span>دفتر · <span data-count class="num">۱۲</span> فاکتور نمایش داده می‌شود</span></div>
+      <h1>فاکتورها</h1>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" type="button" data-drawer-open><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg><span>فاکتور جدید</span></button>
+    </div>
+  </header>
+
+  <form class="filters" role="search" onsubmit="return false">
+    <div class="field grow"><label for="q">جستجو</label>
+      <input class="in" id="q" type="search" placeholder="نام مشتری، شماره فاکتور یا طرح" autocomplete="off"></div>
+    <div class="field"><label class="lbl" id="st-l">وضعیت</label>
+      <div class="seg" role="group" aria-labelledby="st-l">
+        <button type="button" data-status="all" aria-pressed="true">همه</button>
+        <button type="button" data-status="paid" aria-pressed="false">تسویه</button>
+        <button type="button" data-status="part" aria-pressed="false">بخشی</button>
+        <button type="button" data-status="open" aria-pressed="false">باز</button>
+      </div></div>
+    <div class="field half"><label for="from">از تاریخ</label>
+      <input class="in num-in date-in" id="from" inputmode="numeric" placeholder="۱۴۰۴/۰۶/۰۱" dir="ltr"></div>
+    <div class="field half"><label for="to">تا تاریخ</label>
+      <input class="in num-in date-in" id="to" inputmode="numeric" placeholder="۱۴۰۴/۰۷/۱۱" dir="ltr"></div>
+  </form>
+
+  <div class="table-wrap" data-has-rows>
+    <table class="ledger">
+      <thead><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th class="hide-md">طرح</th><th class="n hide-md">تعداد</th><th class="n">مبلغ کل</th><th class="n">مانده</th><th>پرداخت</th><th>وضعیت</th></tr></thead>
+      <tbody>
+<tr data-row="INV48 رضا احمدی هندسی مدرن" data-st="paid"><td class="inv"><bdi>INV48</bdi></td><td><bdi>۱۴۰۴/۰۷/۱۰</bdi></td><td>رضا احمدی</td><td class="hide-md">هندسی مدرن</td><td class="n hide-md num">۴</td><td class="n num">۷٬۲۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV47 مریم کاظمی ترنج" data-st="part"><td class="inv"><bdi>INV47</bdi></td><td><bdi>۱۴۰۴/۰۷/۰۹</bdi></td><td>مریم کاظمی</td><td class="hide-md">ترنج</td><td class="n hide-md num">۲٫۵</td><td class="n num">۵٬۱۰۰٬۰۰۰</td><td class="n num rem owe">۳٬۱۰۰٬۰۰۰</td><td class="type">چک · <bdi>۱۴۰۴/۰۸/۱۵</bdi></td><td><span class="st part">بخشی پرداخت</span></td></tr>
+<tr data-row="INV46 علی‌اکبر صادقی گل‌دار کلاسیک" data-st="part"><td class="inv"><bdi>INV46</bdi></td><td><bdi>۱۴۰۴/۰۷/۰۶</bdi></td><td>علی‌اکبر صادقی</td><td class="hide-md">گل‌دار کلاسیک</td><td class="n hide-md num">۶</td><td class="n num">۹٬۶۰۰٬۰۰۰</td><td class="n num rem owe">۴٬۸۰۰٬۰۰۰</td><td class="type">نقدی</td><td><span class="st part">بخشی پرداخت</span></td></tr>
+<tr data-row="INV45 فاطمه نوری اسلیمی" data-st="paid"><td class="inv"><bdi>INV45</bdi></td><td><bdi>۱۴۰۴/۰۷/۰۴</bdi></td><td>فاطمه نوری</td><td class="hide-md">اسلیمی</td><td class="n hide-md num">۳</td><td class="n num">۴٬۲۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV44 حسین جعفری هندسی مدرن" data-st="open"><td class="inv"><bdi>INV44</bdi></td><td><bdi>۱۴۰۴/۰۷/۰۲</bdi></td><td>حسین جعفری</td><td class="hide-md">هندسی مدرن</td><td class="n hide-md num">۵</td><td class="n num">۹٬۰۰۰٬۰۰۰</td><td class="n num rem owe">۹٬۰۰۰٬۰۰۰</td><td class="type">چک · <bdi>۱۴۰۴/۰۷/۲۰</bdi></td><td><span class="st open">پرداخت‌نشده</span></td></tr>
+<tr data-row="INV43 زهرا موسوی ترنج" data-st="paid"><td class="inv"><bdi>INV43</bdi></td><td><bdi>۱۴۰۴/۰۶/۲۹</bdi></td><td>زهرا موسوی</td><td class="hide-md">ترنج</td><td class="n hide-md num">۲</td><td class="n num">۳٬۴۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV42 محمد رضایی اسلیمی" data-st="paid"><td class="inv"><bdi>INV42</bdi></td><td><bdi>۱۴۰۴/۰۶/۲۷</bdi></td><td>محمد رضایی</td><td class="hide-md">اسلیمی</td><td class="n hide-md num">۳٫۵</td><td class="n num">۵٬۶۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV41 سمیرا حیدری گل‌دار کلاسیک" data-st="paid"><td class="inv"><bdi>INV41</bdi></td><td><bdi>۱۴۰۴/۰۶/۲۴</bdi></td><td>سمیرا حیدری</td><td class="hide-md">گل‌دار کلاسیک</td><td class="n hide-md num">۴</td><td class="n num">۶٬۴۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV40 رضا احمدی ترنج" data-st="paid"><td class="inv"><bdi>INV40</bdi></td><td><bdi>۱۴۰۴/۰۶/۲۱</bdi></td><td>رضا احمدی</td><td class="hide-md">ترنج</td><td class="n hide-md num">۱٫۵</td><td class="n num">۲٬۵۵۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV39 مریم کاظمی هندسی مدرن" data-st="paid"><td class="inv"><bdi>INV39</bdi></td><td><bdi>۱۴۰۴/۰۶/۱۸</bdi></td><td>مریم کاظمی</td><td class="hide-md">هندسی مدرن</td><td class="n hide-md num">۳</td><td class="n num">۵٬۴۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">چک · <bdi>۱۴۰۴/۰۶/۳۰</bdi></td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV38 علی‌اکبر صادقی اسلیمی" data-st="paid"><td class="inv"><bdi>INV38</bdi></td><td><bdi>۱۴۰۴/۰۶/۱۵</bdi></td><td>علی‌اکبر صادقی</td><td class="hide-md">اسلیمی</td><td class="n hide-md num">۲</td><td class="n num">۲٬۸۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+<tr data-row="INV37 فاطمه نوری گل‌دار کلاسیک" data-st="paid"><td class="inv"><bdi>INV37</bdi></td><td><bdi>۱۴۰۴/۰۶/۱۲</bdi></td><td>فاطمه نوری</td><td class="hide-md">گل‌دار کلاسیک</td><td class="n hide-md num">۵</td><td class="n num">۸٬۰۰۰٬۰۰۰</td><td class="n num rem zero">۰</td><td class="type">نقدی</td><td><span class="st paid">تسویه</span></td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">جمع این صفحه</td><td class="hide-md"></td><td class="hide-md"></td><td class="n num">۶۹٬۲۵۰٬۰۰۰</td><td class="n num">۱۶٬۹۰۰٬۰۰۰</td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="cards" data-has-rows>
+<div class="ledger-card" data-row="INV48 رضا احمدی هندسی مدرن" data-st="paid"><span class="t">رضا احمدی</span><span class="a num">۷٬۲۰۰٬۰۰۰</span><span class="s"><bdi>INV48</bdi> · <bdi>۱۴۰۴/۰۷/۱۰</bdi> · هندسی مدرن</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV47 مریم کاظمی ترنج" data-st="part"><span class="t">مریم کاظمی</span><span class="a num">۵٬۱۰۰٬۰۰۰</span><span class="s"><bdi>INV47</bdi> · <bdi>۱۴۰۴/۰۷/۰۹</bdi> · ترنج</span><span class="b owe num">مانده ۳٬۱۰۰٬۰۰۰</span></div>
+<div class="ledger-card" data-row="INV46 علی‌اکبر صادقی گل‌دار کلاسیک" data-st="part"><span class="t">علی‌اکبر صادقی</span><span class="a num">۹٬۶۰۰٬۰۰۰</span><span class="s"><bdi>INV46</bdi> · <bdi>۱۴۰۴/۰۷/۰۶</bdi> · گل‌دار کلاسیک</span><span class="b owe num">مانده ۴٬۸۰۰٬۰۰۰</span></div>
+<div class="ledger-card" data-row="INV45 فاطمه نوری اسلیمی" data-st="paid"><span class="t">فاطمه نوری</span><span class="a num">۴٬۲۰۰٬۰۰۰</span><span class="s"><bdi>INV45</bdi> · <bdi>۱۴۰۴/۰۷/۰۴</bdi> · اسلیمی</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV44 حسین جعفری هندسی مدرن" data-st="open"><span class="t">حسین جعفری</span><span class="a num">۹٬۰۰۰٬۰۰۰</span><span class="s"><bdi>INV44</bdi> · <bdi>۱۴۰۴/۰۷/۰۲</bdi> · هندسی مدرن</span><span class="b owe num">مانده ۹٬۰۰۰٬۰۰۰</span></div>
+<div class="ledger-card" data-row="INV43 زهرا موسوی ترنج" data-st="paid"><span class="t">زهرا موسوی</span><span class="a num">۳٬۴۰۰٬۰۰۰</span><span class="s"><bdi>INV43</bdi> · <bdi>۱۴۰۴/۰۶/۲۹</bdi> · ترنج</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV42 محمد رضایی اسلیمی" data-st="paid"><span class="t">محمد رضایی</span><span class="a num">۵٬۶۰۰٬۰۰۰</span><span class="s"><bdi>INV42</bdi> · <bdi>۱۴۰۴/۰۶/۲۷</bdi> · اسلیمی</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV41 سمیرا حیدری گل‌دار کلاسیک" data-st="paid"><span class="t">سمیرا حیدری</span><span class="a num">۶٬۴۰۰٬۰۰۰</span><span class="s"><bdi>INV41</bdi> · <bdi>۱۴۰۴/۰۶/۲۴</bdi> · گل‌دار کلاسیک</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV40 رضا احمدی ترنج" data-st="paid"><span class="t">رضا احمدی</span><span class="a num">۲٬۵۵۰٬۰۰۰</span><span class="s"><bdi>INV40</bdi> · <bdi>۱۴۰۴/۰۶/۲۱</bdi> · ترنج</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV39 مریم کاظمی هندسی مدرن" data-st="paid"><span class="t">مریم کاظمی</span><span class="a num">۵٬۴۰۰٬۰۰۰</span><span class="s"><bdi>INV39</bdi> · <bdi>۱۴۰۴/۰۶/۱۸</bdi> · هندسی مدرن</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV38 علی‌اکبر صادقی اسلیمی" data-st="paid"><span class="t">علی‌اکبر صادقی</span><span class="a num">۲٬۸۰۰٬۰۰۰</span><span class="s"><bdi>INV38</bdi> · <bdi>۱۴۰۴/۰۶/۱۵</bdi> · اسلیمی</span><span class="b"><span class="st paid">تسویه</span></span></div>
+<div class="ledger-card" data-row="INV37 فاطمه نوری گل‌دار کلاسیک" data-st="paid"><span class="t">فاطمه نوری</span><span class="a num">۸٬۰۰۰٬۰۰۰</span><span class="s"><bdi>INV37</bdi> · <bdi>۱۴۰۴/۰۶/۱۲</bdi> · گل‌دار کلاسیک</span><span class="b"><span class="st paid">تسویه</span></span></div>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <svg class="icon " aria-hidden="true"><use href="#i-empty"/></svg>
+    <div><b>فاکتوری پیدا نشد</b>
+      <p>با این جستجو یا وضعیت، فاکتوری ثبت نشده است. عبارت را کوتاه‌تر کنید یا فیلترها را بردارید.</p>
+      <button class="btn" type="button" data-reset>پاک کردن فیلترها</button></div>
+  </div>
+
+  <div class="pager" data-has-rows>
+    <span>نمایش <span class="num">۱</span> تا <span class="num">۱۲</span> از <span class="num">۴۸</span> فاکتور</span>
+    <nav aria-label="صفحه‌بندی"><a href="#" aria-current="page">۱</a><a href="#">۲</a><a href="#">۳</a><a href="#">۴</a><a href="#" aria-label="صفحه بعد"><svg class="icon round" aria-hidden="true"><use href="#i-chl"/></svg></a></nav>
+  </div>
+
+</main>
+</div>
+</div>
+
+<!-- new invoice drawer -->
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h2 id="dr-t">فاکتور جدید</h2><small>شماره بعدی: <bdi>INV49</bdi></small></div>
+    <button class="icon-btn" type="button" data-drawer-close aria-label="بستن"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <form id="invoice-form" novalidate class="drawer-body" style="display:contents">
+    <div class="drawer-body">
+      <div class="fs-title">مشتری</div>
+      <div class="row2 keep">
+        <div class="field"><label for="date">تاریخ</label>
+          <input class="in num-in date-in" id="date" name="date" value="۱۴۰۴/۰۷/۱۱" inputmode="numeric" dir="ltr"></div>
+        <div class="field"><label for="issuer">صادرکننده</label>
+          <select class="in" id="issuer" name="issuer"><option>سینا</option><option>همکار کارگاه</option></select></div>
+      </div>
+      <div class="field"><label for="customer-q">مشتری <em aria-hidden="true">*</em></label>
+        <input class="in" id="customer-q" data-combo role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cl" placeholder="چند حرف از نام یا شماره تلفن" autocomplete="off">
+        <input type="hidden" name="customer">
+        <ul class="combo-list" id="cl" role="listbox" hidden></ul>
+        <p class="err" data-err="customer" hidden><svg class="icon " aria-hidden="true"><use href="#i-alert"/></svg><span>مشتری را از فهرست انتخاب کنید یا مشتری جدید بسازید.</span></p>
+      </div>
+      <div class="fold" id="new-customer" hidden>
+        <div class="field"><label for="ncn">نام مشتری جدید</label><input class="in" id="ncn" name="new_customer_name"></div>
+        <div class="row2 keep">
+          <div class="field"><label for="ncp">تلفن</label><input class="in num-in" id="ncp" name="new_customer_phone" inputmode="tel" dir="ltr" placeholder="۰۹۱۲…"></div>
+          <div class="field"><label for="nca">نشانی</label><input class="in" id="nca" name="new_customer_address"></div>
+        </div>
+      </div>
+
+      <div class="fs-title">کار</div>
+      <div class="row2 keep">
+        <div class="field"><label for="design">طرح</label>
+          <select class="in" id="design" name="design"><option>گل‌دار کلاسیک</option><option>هندسی مدرن</option><option>ترنج</option><option>اسلیمی</option></select></div>
+        <div class="field"><label for="stone">سنگ</label>
+          <select class="in" id="stone" name="stone"><option>سنگ سفید · ۲۲٫۵</option><option>سنگ مشکی · ۳٫۰ (کم)</option><option>سنگ سبز · ۱۱</option><option>سنگ طوسی · ۱٫۵ (کم)</option></select></div>
+      </div>
+      <div class="row-qp">
+        <div class="field"><label for="qty">تعداد</label><input class="in num-in" id="qty" name="quantity" inputmode="decimal" value="۱" dir="ltr"></div>
+        <div class="field"><label for="price">قیمت هر قطعه <span class="muted">(تومان)</span></label><input class="in money" id="price" name="design_price_per_piece" inputmode="numeric" placeholder="۰" dir="ltr"></div>
+      </div>
+
+      <div class="fs-title">پرداخت</div>
+      <div class="row2 keep">
+        <div class="field"><label for="disc">تخفیف</label><input class="in money" id="disc" name="discount" inputmode="numeric" placeholder="۰" dir="ltr"></div>
+        <div class="field"><label for="paid">پرداختی همین حالا</label><input class="in money" id="paid" name="amount_paid" inputmode="numeric" placeholder="۰" dir="ltr"></div>
+      </div>
+      <p class="err" data-err="paid" hidden style="margin-top:calc(var(--space-2) * -1);margin-bottom:var(--space-4)"><svg class="icon " aria-hidden="true"><use href="#i-alert"/></svg><span>پرداختی از مبلغ کل بیشتر است. مبلغ را اصلاح کنید.</span></p>
+      <div class="field"><span class="lbl">نوع پرداخت</span>
+        <div class="opt" role="radiogroup" aria-label="نوع پرداخت">
+          <label><input type="radio" name="payment_type" value="cash" checked><span>نقدی</span></label>
+          <label><input type="radio" name="payment_type" value="check"><span>چک</span></label>
+        </div></div>
+      <div class="field fold" id="check-fold" hidden><label for="cdd">سررسید چک</label>
+        <input class="in num-in date-in" id="cdd" name="check_due_date" inputmode="numeric" placeholder="۱۴۰۴/۰۸/۱۵" dir="ltr"></div>
+      <div class="field"><label for="note">یادداشت</label><textarea class="in" id="note" name="note" rows="2"></textarea></div>
+
+      <dl class="tally" aria-live="polite">
+        <div><dt>جمع قطعات</dt><dd class="num"><span data-out="sub">۰</span><small>تومان</small></dd></div>
+        <div><dt>تخفیف</dt><dd class="num">−&nbsp;<span data-out="disc">۰</span><small>تومان</small></dd></div>
+        <div class="grand"><dt>مبلغ کل</dt><dd class="num"><span data-out="total">۰</span><small>تومان</small></dd></div>
+        <div><dt>پرداختی</dt><dd class="num"><span data-out="paid">۰</span><small>تومان</small></dd></div>
+        <div class="due"><dt>مانده</dt><dd class="num"><span data-out="rem">۰</span><small>تومان</small></dd></div>
+      </dl>
+    </div>
+    <div class="foot-sum" aria-live="polite"><span>مبلغ کل<b class="num" data-out="total">۰</b></span><span class="due">مانده<b class="num" data-out="rem">۰</b></span></div>
+    <div class="drawer-foot">
+      <button class="btn btn-primary" type="submit">ثبت فاکتور</button>
+      <button class="btn" type="button" data-drawer-close>انصراف</button>
+    </div>
+  </form>
+</aside>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

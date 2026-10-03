@@ -1,0 +1,118 @@
+{% load ui %}{% with v=values e=errors.fields %}
+<form class="drawer-form" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#drawer-content" hx-swap="innerHTML" novalidate
+  x-data="invoiceForm({price:'{{ v.design_price_per_piece|escapejs }}', qty:'{{ v.quantity|escapejs }}', discount:'{{ v.discount|escapejs }}', paid:'{{ v.amount_paid|escapejs }}', type:'{{ v.payment_type|escapejs }}'})">
+  {% csrf_token %}
+  {% if editing %}<input type="hidden" name="edit_invoice" value="1"><input type="hidden" name="invoice_id" value="{{ invoice.id }}">{% else %}<input type="hidden" name="add_invoice" value="1">{% endif %}
+
+  <div class="drawer-head">
+    <div><h2 id="dr-t">{% if editing %}ویرایش فاکتور <bdi>{{ invoice.invoice_number }}</bdi>{% else %}فاکتور جدید{% endif %}</h2>
+      {% if not editing %}<small>شماره بعدی: <bdi>{{ next_number }}</bdi></small>{% endif %}</div>
+    <button class="icon-btn" type="button" data-drawer-close aria-label="بستن"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="drawer-body">
+    {% if errors.summary %}
+    <div class="alert" role="alert" tabindex="-1" data-autofocus><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <div><b>{{ errors.summary|length|fadigits }} مورد نیاز به اصلاح دارد</b>
+        <ul>{% for msg in errors.summary %}<li>{{ msg }}</li>{% endfor %}</ul></div></div>
+    {% endif %}
+
+    <div class="fs-title">مشتری</div>
+    <div class="row2 keep">
+      <div class="field{% if e.date %} invalid{% endif %}"><label for="date">تاریخ</label>
+        <input class="in" id="date" name="date" value="{{ v.date }}" inputmode="numeric" dir="ltr" placeholder="۱۴۰۴/۰۷/۱۱" autocomplete="off">
+        {% for m in e.date %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+      <div class="field"><label for="issuer">صادرکننده</label>
+        <select class="in" id="issuer" name="issuer">{% for u in users %}<option value="{{ u.id }}"{% if u.id|stringformat:"s" == v.issuer|stringformat:"s" %} selected{% endif %}>{{ u.get_username }}</option>{% endfor %}</select></div>
+    </div>
+
+    <div class="field{% if e.customer or e.new_customer_name %} invalid{% endif %}"
+      x-data="customerCombo({url:'{% url 'ajax_customer_search' %}', id:'{{ v.customer|escapejs }}', text:'{{ v.customer_text|escapejs }}', isNew:{% if v.new_customer_name %}true{% else %}false{% endif %}})"
+      @click.outside="open=false">
+      <label for="customer-q">مشتری <em aria-hidden="true">*</em></label>
+      <template x-if="!isNew">
+        <div>
+          <input class="in" id="customer-q" name="customer_text" role="combobox" :aria-expanded="open" aria-autocomplete="list" aria-controls="cl"
+            placeholder="چند حرف از نام مشتری" autocomplete="off" x-model="text" data-autofocus
+            @input="search()" @focus="if(!id) search()"
+            @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
+            @keydown.enter="if(open){ $event.preventDefault(); choose() }" @keydown.escape.stop="open=false">
+          <input type="hidden" name="customer" :value="id">
+          <ul class="combo-list" id="cl" role="listbox" x-show="open" x-cloak>
+            <template x-for="(item, i) in items" :key="item.id">
+              <li role="option" :aria-selected="i===active" @mousedown.prevent="pick(item)">
+                <span x-text="item.text"></span><small x-text="debtLabel(item)"></small></li>
+            </template>
+            <li role="option" :aria-selected="active===items.length" @mousedown.prevent="startNew()"><span>+ مشتری جدید<template x-if="text.trim()"><span x-text="': «' + text.trim() + '»'"></span></template></span></li>
+          </ul>
+        </div>
+      </template>
+      <template x-if="isNew">
+        <div class="fold">
+          <div class="field"><label for="ncn">نام مشتری جدید</label><input class="in" id="ncn" name="new_customer_name" x-model="text" value="{{ v.new_customer_name }}"></div>
+          <div class="row2 keep">
+            <div class="field"><label for="ncp">تلفن</label><input class="in" id="ncp" name="new_customer_phone" inputmode="tel" dir="ltr" value="{{ v.new_customer_phone }}" placeholder="۰۹۱۲…"></div>
+            <div class="field"><label for="nca">نشانی</label><input class="in" id="nca" name="new_customer_address" value="{{ v.new_customer_address }}"></div>
+          </div>
+          <button class="link" type="button" @click="isNew=false; text=''">انتخاب از مشتریان موجود</button>
+        </div>
+      </template>
+      {% for m in e.customer %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}
+    </div>
+
+    <div class="fs-title">کار</div>
+    <div class="row2 keep">
+      <div class="field{% if e.design %} invalid{% endif %}"><label for="design">طرح</label>
+        <select class="in" id="design" name="design"><option value="">انتخاب کنید</option>{% for d in designs %}<option value="{{ d.id }}"{% if d.id|stringformat:"s" == v.design|stringformat:"s" %} selected{% endif %}>{{ d.title }}</option>{% endfor %}</select>
+        {% for m in e.design %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+      <div class="field{% if e.stone %} invalid{% endif %}"><label for="stone">سنگ</label>
+        <select class="in" id="stone" name="stone"><option value="">انتخاب کنید</option>{% for s in stones %}<option value="{{ s.id }}"{% if s.id|stringformat:"s" == v.stone|stringformat:"s" %} selected{% endif %}>{{ s.name }} · {{ s.stock_box|qty }}</option>{% endfor %}</select>
+        {% for m in e.stone %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+    </div>
+    <div class="row-qp">
+      <div class="field{% if e.quantity %} invalid{% endif %}"><label for="qty">تعداد</label>
+        <input class="in num-in" id="qty" name="quantity" inputmode="decimal" dir="ltr" x-model="qty" @input="qtyInput($event)" autocomplete="off">
+        {% for m in e.quantity %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+      <div class="field{% if e.design_price_per_piece %} invalid{% endif %}"><label for="price">قیمت هر قواره <span class="muted">(تومان)</span></label>
+        <input class="in money" id="price" name="design_price_per_piece" inputmode="numeric" dir="ltr" placeholder="۰" x-model="price" @input="money($event); price=$event.target.value" autocomplete="off">
+        {% for m in e.design_price_per_piece %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+    </div>
+
+    <div class="fs-title">پرداخت</div>
+    <div class="row2 keep">
+      <div class="field{% if e.discount %} invalid{% endif %}" :class="discountTooBig && 'invalid'"><label for="disc">تخفیف</label>
+        <input class="in money" id="disc" name="discount" inputmode="numeric" dir="ltr" placeholder="۰" x-model="discount" @input="money($event); discount=$event.target.value" autocomplete="off">
+        {% for m in e.discount %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}
+        <p class="err" x-show="discountTooBig" x-cloak><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>تخفیف از جمع قطعات بیشتر است.</span></p></div>
+      <div class="field{% if e.amount_paid %} invalid{% endif %}" :class="overpaid && 'invalid'"><label for="paid">پرداختی همین حالا</label>
+        <input class="in money" id="paid" name="amount_paid" inputmode="numeric" dir="ltr" placeholder="۰" x-model="paid" @input="money($event); paid=$event.target.value" autocomplete="off">
+        {% for m in e.amount_paid %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}
+        <p class="err" x-show="overpaid" x-cloak><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>پرداختی از مبلغ کل بیشتر است؛ مبلغ را اصلاح کنید.</span></p></div>
+    </div>
+    <div class="field"><span class="lbl">نوع پرداخت</span>
+      <div class="opt" role="radiogroup" aria-label="نوع پرداخت">
+        <label><input type="radio" name="payment_type" value="cash" x-model="type"><span>نقدی</span></label>
+        <label><input type="radio" name="payment_type" value="check" x-model="type"><span>چک</span></label>
+      </div></div>
+    <div class="field fold{% if e.check_due_date %} invalid{% endif %}" x-show="type==='check'" x-cloak><label for="cdd">سررسید چک</label>
+      <input class="in" id="cdd" name="check_due_date" inputmode="numeric" dir="ltr" value="{{ v.check_due_date }}" placeholder="۱۴۰۴/۰۸/۱۵" autocomplete="off">
+      {% for m in e.check_due_date %}<p class="err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ m }}</span></p>{% endfor %}</div>
+    <div class="field"><label for="note">یادداشت <span class="muted">(مثلاً شماره یا بانک چک)</span></label><textarea class="in" id="note" name="note" rows="2" maxlength="100">{{ v.note }}</textarea></div>
+
+    <dl class="tally" aria-live="polite">
+      <div><dt>جمع قطعات</dt><dd class="num"><span x-text="fmt(gross)"></span><small>تومان</small></dd></div>
+      <div><dt>تخفیف</dt><dd class="num">−&nbsp;<span x-text="fmt(HK.num(discount))"></span><small>تومان</small></dd></div>
+      <div class="grand"><dt>مبلغ کل</dt><dd class="num"><span x-text="fmt(total)"></span><small>تومان</small></dd></div>
+      <div><dt>پرداختی</dt><dd class="num"><span x-text="fmt(HK.num(paid))"></span><small>تومان</small></dd></div>
+      <div class="due" :class="remaining <= 0 && 'clear'"><dt>مانده</dt><dd class="num"><span x-text="fmt(Math.max(remaining, 0))"></span><small>تومان</small></dd></div>
+    </dl>
+  </div>
+
+  <div class="foot-sum" aria-live="polite"><span>مبلغ کل<b class="num" x-text="fmt(total)"></b></span><span class="due">مانده<b class="num" x-text="fmt(Math.max(remaining, 0))"></b></span></div>
+  <div class="drawer-foot">
+    <button class="btn btn-primary" type="submit" :disabled="overpaid || discountTooBig">{% if editing %}ذخیره تغییرات{% else %}ثبت فاکتور{% endif %}</button>
+    {% if not editing %}<button class="btn" type="submit" name="save_next" value="1" :disabled="overpaid || discountTooBig">ثبت و بعدی</button>{% endif %}
+    <button class="btn btn-ghost" type="button" data-drawer-close>انصراف</button>
+  </div>
+</form>
+{% endwith %}

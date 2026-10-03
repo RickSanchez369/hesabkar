@@ -1,345 +1,95 @@
 {% extends "base.html" %}
-{% load humanize dict_filters %}
-
-{% block title %}مدیریت انبار{% endblock %}
+{% load ui %}
+{% block title %}انبار سنگ{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h4 class="mb-4">🏬 مدیریت انبار سنگ و طرح</h4>
+<header class="page-head">
+  <div><div class="eyebrow"><i></i><span>کارگاه</span></div><h1>انبار سنگ</h1></div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" data-form-tpl="tpl-tx"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>حرکت جدید</span></button>
+    <button class="btn" type="button" data-form-tpl="tpl-stone"><span>سنگ جدید</span></button>
+    <button class="btn" type="button" data-form-tpl="tpl-design"><span>طرح جدید</span></button>
+  </div>
+</header>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+<div class="grid-2">
+  <section aria-labelledby="h-stones">
+    <div class="sec-head"><h2 id="h-stones">سنگ‌ها و موجودی</h2><span class="meta">{{ stones|length|fadigits }} نوع</span></div>
+    {% if stones %}
+    <table class="ledger">
+      <thead><tr><th>سنگ</th><th class="n">قیمت هر کارتن</th><th>موجودی (کارتن)</th><th><span class="sr">ویرایش</span></th></tr></thead>
+      <tbody>{% for s in stones %}
+        <tr><td><b>{{ s.name }}</b></td><td class="n num"><bdi>${{ s.price_per_box_usd|qty }}</bdi></td>
+          <td><div style="display:flex;gap:var(--space-3);align-items:center"><span class="num" style="min-width:3.5ch;font-weight:700">{{ s.stock_box|qty }}</span><div class="stock{% if s.stock_box <= 5 %} low{% endif %}" style="flex:1"><i style="width:{{ s.stock_percent }}%"></i></div></div></td>
+          <td><button class="icon-btn" type="button" data-form-tpl="tpl-stone" data-fill="{{ s.fill }}" aria-label="ویرایش {{ s.name }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg><div><b>سنگی ثبت نشده</b><p>اول یک نوع سنگ تعریف کنید.</p></div></div>{% endif %}
+  </section>
 
-    <div class="card mb-4 shadow-sm rounded-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>📦 موجودی سنگ‌ها</strong>
-            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addStoneModal">
-                ➕ سنگ جدید
-            </button>
-        </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover text-center align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>نام سنگ</th>
-                        <th>قیمت هر کارتن (دلار)</th>
-                        <th>موجودی (کارتن)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for stone in stones %}
-                        <tr>
-                            <td>{{ stone.name }}</td>
-                            <td>{{ stone.price_per_box_usd }}</td>
-                            <td>{{ stone.stock_box }}</td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editStoneModal{{ stone.id }}">
-                                  ✏️ ویرایش
-                                </button>
-                                    <!-- 🔧 Modal ویرایش سنگ -->
-                                    <div class="modal fade" id="editStoneModal{{ stone.id }}" tabindex="-1" aria-hidden="true">
-                                        <div class="modal-dialog modal-dialog-centered">
-                                            <form method="post" action="">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="edit_stone" value="{{ stone.id }}">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">✏️ ویرایش سنگ "{{ stone.name }}"</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <div class="mb-3">
-                                                        <label class="form-label">نام سنگ</label>
-                                                        <input type="text" name="name" class="form-control" value="{{ stone.name }}" required>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                        <label class="form-label">قیمت هر کارتن (دلار)</label>
-                                                        <input type="number" step="0.01" name="price_per_box_usd" class="form-control" value="{{ stone.price_per_box_usd }}" required>
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-success">💾 ذخیره تغییرات</button>
-                                                    </div>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                            </td>  
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="3" class="text-muted">هیچ سنگی ثبت نشده است.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+  <section aria-labelledby="h-designs">
+    <div class="sec-head"><h2 id="h-designs">طرح‌ها</h2><span class="meta">{{ designs|length|fadigits }} طرح</span></div>
+    <ul class="att">
+      {% for d in designs %}
+      <li style="grid-template-columns:1fr auto"><b>{{ d.title }}</b><button class="icon-btn" type="button" data-form-tpl="tpl-design" data-fill="{{ d.fill }}" aria-label="ویرایش {{ d.title }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></li>
+      {% empty %}<li style="grid-template-columns:1fr"><div><b>طرحی ثبت نشده</b></div></li>{% endfor %}
+    </ul>
+    <p class="hint">طرحی که در فاکتور استفاده شده، قابل ویرایش نیست.</p>
+  </section>
+</div>
+
+<section aria-labelledby="h-tx">
+  <div class="sec-head"><h2 id="h-tx">حرکت‌های انبار</h2><span class="meta">{{ transactions|length|fadigits }} مورد</span></div>
+  {% if transactions %}
+  <table class="ledger">
+    <thead><tr><th>تاریخ</th><th>سنگ</th><th>نوع</th><th class="n">مقدار (کارتن)</th><th><span class="sr">ویرایش</span></th></tr></thead>
+    <tbody>{% for t in transactions %}
+      <tr><td><bdi>{{ t.date|jdate }}</bdi></td><td>{{ t.stone.name }}</td>
+        <td><span class="st {% if t.type == 'buy' %}paid{% else %}open{% endif %}">{{ t.get_type_display }}</span></td>
+        <td class="n num">{{ t.quantity_box|qty }}</td>
+        <td><button class="icon-btn" type="button" data-form-tpl="tpl-tx" data-fill="{{ t.fill }}" aria-label="ویرایش حرکت"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg><div><b>حرکتی ثبت نشده</b><p>خرید یا مصرف سنگ را ثبت کنید.</p></div></div>{% endif %}
+</section>
+
+<template id="tpl-stone">
+<form class="drawer-form" method="post" action="{% url 'inventory' %}">{% csrf_token %}
+  <input type="hidden" name="add_stone" value="1" data-add>
+  <div class="drawer-head"><h2 data-text="heading">سنگ جدید</h2><button class="icon-btn" type="button" data-drawer-close aria-label="بستن"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label for="s-name">نام سنگ <em aria-hidden="true">*</em></label><input class="in" id="s-name" name="name" required data-autofocus></div>
+    <div class="field"><label for="s-price">قیمت هر کارتن <span class="muted">(دلار)</span></label><input class="in num-in" id="s-price" name="price_per_box_usd" inputmode="decimal" dir="ltr" required placeholder="42.50"></div>
+  </div>
+  <div class="drawer-foot"><button class="btn btn-primary" type="submit">ذخیره</button><button class="btn btn-ghost" type="button" data-drawer-close>انصراف</button></div>
+</form>
+</template>
+
+<template id="tpl-design">
+<form class="drawer-form" method="post" action="{% url 'inventory' %}">{% csrf_token %}
+  <input type="hidden" name="add_design" value="1" data-add>
+  <div class="drawer-head"><h2 data-text="heading">طرح جدید</h2><button class="icon-btn" type="button" data-drawer-close aria-label="بستن"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label for="d-title">نام طرح <em aria-hidden="true">*</em></label><input class="in" id="d-title" name="title" required data-autofocus></div>
+  </div>
+  <div class="drawer-foot"><button class="btn btn-primary" type="submit">ذخیره</button><button class="btn btn-ghost" type="button" data-drawer-close>انصراف</button></div>
+</form>
+</template>
+
+<template id="tpl-tx">
+<form class="drawer-form" method="post" action="{% url 'inventory' %}">{% csrf_token %}
+  <input type="hidden" name="add_transaction" value="1" data-add>
+  <div class="drawer-head"><h2 data-text="heading">حرکت جدید</h2><button class="icon-btn" type="button" data-drawer-close aria-label="بستن"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label for="t-stone">سنگ</label><select class="in" id="t-stone" name="stone" required data-autofocus>{% for s in stones %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="field"><span class="lbl">نوع حرکت</span>
+      <div class="opt" role="radiogroup"><label><input type="radio" name="type" value="buy" checked><span>خرید</span></label><label><input type="radio" name="type" value="consume"><span>مصرف</span></label></div></div>
+    <div class="row2 keep">
+      <div class="field"><label for="t-qty">مقدار <span class="muted">(کارتن)</span></label><input class="in num-in" id="t-qty" name="quantity_box" inputmode="decimal" dir="ltr" required placeholder="۱"></div>
+      <div class="field"><label for="t-date">تاریخ</label><input class="in" id="t-date" name="date" value="{{ jalali_today|jdate }}" inputmode="numeric" dir="ltr" required></div>
     </div>
-
-    <div class="card mb-4 shadow-sm rounded-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>🎨 لیست طرح‌ها</strong>
-            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addDesignModal">
-                ➕ طرح جدید
-            </button>
-        </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover text-center align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>عنوان طرح</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for design in designs %}
-                        <tr>
-                            <td>{{ design.title }}</td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td class="text-muted">هیچ طرحی ثبت نشده است.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-
-    <div class="text-end mb-4">
-        <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
-            ➕ ثبت تراکنش سنگ (خرید / مصرف)
-        </button>
-    </div>
-    
-
-    <!-- Modal افزودن سنگ جدید -->
-    <div class="modal fade" id="addStoneModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form method="POST" class="modal-content">
-                {% csrf_token %}
-                <input type="hidden" name="add_stone" value="1">
-                <div class="modal-header">
-                    <h5 class="modal-title">➕ افزودن سنگ جدید</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">نام سنگ</label>
-                        <input type="text" name="name" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">قیمت هر کارتن (دلار)</label>
-                        <input type="number" name="price_per_box_usd" step="0.01" min="0" class="form-control" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">ذخیره</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal افزودن طرح جدید -->
-    <div class="modal fade" id="addDesignModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form method="POST" class="modal-content">
-                {% csrf_token %}
-                <input type="hidden" name="add_design" value="1">
-                <div class="modal-header">
-                    <h5 class="modal-title">➕ افزودن طرح جدید</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">عنوان طرح</label>
-                        <input type="text" name="title" class="form-control" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">ذخیره</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal ثبت تراکنش سنگ -->
-    <div class="modal fade" id="addTransactionModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form method="POST" class="modal-content">
-                {% csrf_token %}
-                <input type="hidden" name="add_transaction" value="1">
-                <div class="modal-header bg-warning">
-                    <h5 class="modal-title">🔁 ثبت تراکنش سنگ</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                </div>
-                <div class="modal-body row g-3">
-                    <div class="col-md-12">
-                        <label class="form-label">نوع سنگ</label>
-                        {{ stones|length }}
-                        <select name="stone" class="form-select" required>
-                            <option value="">-- انتخاب سنگ --</option>
-                            {% for s in stones %}
-                                <option value="{{ s.id }}">{{ s.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">تاریخ</label>
-                        <input type="text" name="date" class="form-control jalali-datepicker" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">مقدار (کارتن)</label>
-                        <input type="number" name="quantity_box" step="0.01" min="0.01" class="form-control" required>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label">نوع تراکنش</label>
-                        <select name="type" class="form-select" required>
-                            <option value="buy">خرید</option>
-                            <option value="consume">مصرف</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-warning">ثبت تراکنش</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="card mb-4 shadow-sm rounded-4">
-        <div class="card-header">
-            <strong>🧾 آخرین تراکنش‌های سنگ</strong>
-        </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover text-center align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>تاریخ</th>
-                        <th>سنگ</th>
-                        <th>نوع تراکنش</th>
-                        <th>مقدار (کارتن)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for t in transactions %}
-                        <tr>
-                            <td>{{ t.date }}</td>
-                            <td>{{ t.stone.name }}</td>
-                            <td>
-                                {% if t.type == 'buy' %}
-                                    <span class="badge bg-success">خرید</span>
-                                {% elif t.type == 'consume' %}
-                                    <span class="badge bg-danger">مصرف</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ t.quantity_box }}</td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editTransactionModal{{ t.id }}">
-                                  ✏️ ویرایش
-                                </button>
-                                <!-- 🔁 Modal ویرایش تراکنش -->
-                                <div class="modal fade" id="editTransactionModal{{ t.id }}" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                    <form method="post" action="">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="edit_transaction" value="{{ t.id }}">
-                                        <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">🔁 ویرایش تراکنش {{ t.get_type_display }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="mb-3">
-                                            <label class="form-label">تاریخ</label>
-                                            <input type="text" name="date" class="form-control" value="{{ t.date|date:'Y-m-d' }}" required>
-                                            </div>
-                                            <div class="mb-3">
-                                            <label class="form-label">نوع سنگ</label>
-                                            <select name="stone" class="form-select" required>
-                                                {% for stone in stones %}
-                                                <option value="{{ stone.id }}" {% if stone.id == t.stone.id %}selected{% endif %}>{{ stone.name }}</option>
-                                                {% endfor %}
-                                            </select>
-                                            </div>
-                                            <div class="mb-3">
-                                            <label class="form-label">تعداد کارتن</label>
-                                            <input type="number" step="0.01" name="quantity_box" class="form-control" value="{{ t.quantity_box }}" required>
-                                            </div>
-                                            <div class="mb-3">
-                                            <label class="form-label">نوع تراکنش</label>
-                                            <select name="type" class="form-select" required>
-                                                <option value="buy" {% if t.type == 'buy' %}selected{% endif %}>خرید</option>
-                                                <option value="consume" {% if t.type == 'consume' %}selected{% endif %}>مصرف</option>
-                                            </select>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="submit" class="btn btn-warning">💾 ذخیره تغییرات</button>
-                                        </div>
-                                        </div>
-                                    </form>
-                                    </div>
-                                </div>
-                            </td>  
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-muted">تراکنشی ثبت نشده است.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div> <!-- پایان container -->
+  </div>
+  <div class="drawer-foot"><button class="btn btn-primary" type="submit">ذخیره</button><button class="btn btn-ghost" type="button" data-drawer-close>انصراف</button></div>
+</form>
+</template>
 {% endblock %}
-
-{% block extra_js %}
-<script>
-$(document).ready(function () {
-
-    // از بین بردن Select2 که base.html روی select های داخل مودال زده
-    $('.modal select').each(function () {
-        if ($(this).hasClass('select2-hidden-accessible')) {
-            $(this).select2('destroy');
-        }
-    });
-
-    // وقتی هر مودالی باز شد، Select2 رو با dropdownParent درست راه‌اندازی کن
-    $(document).on('shown.bs.modal', '.modal', function () {
-        var modal = $(this);
-        modal.find('select').each(function () {
-            if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({
-                    width: '100%',
-                    dir: 'rtl',
-                    dropdownParent: modal
-                });
-            }
-        });
-    });
-
-    // وقتی هر مودالی بسته شد، Select2 رو destroy کن
-    $(document).on('hidden.bs.modal', '.modal', function () {
-        $(this).find('select').each(function () {
-            if ($(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2('destroy');
-            }
-        });
-    });
-
-});
-</script>
-{% endblock %}
-

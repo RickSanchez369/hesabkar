@@ -1,0 +1,66 @@
+{% load ui %}
+<div class="chips" role="group" aria-label="وضعیت">
+  {% for key, label, count in status_filters %}
+  <a class="chip" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}status={{ key }}" {% if key == status %}aria-current="true"{% endif %}
+    hx-get="{% url 'invoices' %}?{% if query %}q={{ query|urlencode }}&{% endif %}status={{ key }}" hx-target="#invoice-results" hx-push-url="true">{{ label }} <b>{{ count|fadigits }}</b></a>
+  {% endfor %}
+</div>
+
+<div class="sumstrip" aria-live="polite">
+  <span>{{ result_count|fadigits }} فاکتور</span>
+  <span>جمع کل <b class="num">{{ totals.total|toman }}</b> تومان</span>
+  <span class="owe">جمع مانده <b class="num">{{ totals.remaining|toman }}</b> تومان</span>
+</div>
+
+{% if invoices %}
+<div class="table-wrap">
+<table class="ledger">
+  <thead><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th class="hide-md">طرح</th><th class="n hide-md">تعداد</th><th class="n">مبلغ کل</th><th class="n">مانده</th><th>پرداخت</th><th>وضعیت</th><th><span class="sr">عملیات</span></th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td class="inv"><bdi>{{ inv.invoice_number }}</bdi></td>
+      <td><bdi>{{ inv.date|jdate }}</bdi></td>
+      <td><span class="clip" title="{{ inv.customer.name }}">{{ inv.customer.name }}</span></td>
+      <td class="hide-md"><span class="clip">{{ inv.design.title }}</span></td>
+      <td class="n hide-md num">{{ inv.quantity|qty }}</td>
+      <td class="n num">{{ inv.total_price|toman }}</td>
+      <td class="n num rem {% if inv.remaining_debt %}owe{% else %}zero{% endif %}">{{ inv.remaining_debt|toman_dash }}</td>
+      <td class="type">{{ inv.get_payment_type_display }}{% if inv.payment_type == 'check' and inv.check_due_date %}<span class="due-note{% if inv.status == 'late' %} late{% endif %}">سررسید <bdi>{{ inv.check_due_date|jdate }}</bdi></span>{% endif %}</td>
+      <td><span class="st {{ inv.status }}">{% if inv.status == 'paid' %}تسویه{% elif inv.status == 'late' %}چک گذشته{% elif inv.status == 'part' %}بخشی پرداخت{% else %}پرداخت‌نشده{% endif %}</span></td>
+      <td><button class="icon-btn" type="button" hx-get="{% url 'invoice_edit' inv.id %}" hx-target="#drawer-content" aria-label="ویرایش فاکتور {{ inv.invoice_number }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="cards">
+  {% for inv in invoices %}
+  <div class="ledger-card">
+    <span class="t">{{ inv.customer.name }}</span><span class="a num">{{ inv.total_price|toman }}</span>
+    <span class="s"><bdi>{{ inv.invoice_number }}</bdi> · <bdi>{{ inv.date|jdate }}</bdi>{% if inv.payment_type == 'check' and inv.check_due_date %} · چک <bdi>{{ inv.check_due_date|jdate }}</bdi>{% endif %}</span>
+    <span class="b">{% if inv.remaining_debt %}<span class="owe num">مانده {{ inv.remaining_debt|toman }}</span>{% else %}<span class="st paid">تسویه</span>{% endif %}
+      <button class="icon-btn" type="button" hx-get="{% url 'invoice_edit' inv.id %}" hx-target="#drawer-content" aria-label="ویرایش فاکتور {{ inv.invoice_number }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button></span>
+  </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pager">
+  <span>صفحه {{ page_obj.number|fadigits }} از {{ page_obj.paginator.num_pages|fadigits }}</span>
+  <nav aria-label="صفحه‌بندی">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&amp;status={{ status }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" aria-label="صفحه قبل"><svg class="icon" aria-hidden="true" style="transform:scaleX(-1)"><use href="#i-chl"/></svg></a>{% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}<a href="#" aria-current="page">{{ num|fadigits }}</a>
+      {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}<a href="?page={{ num }}&amp;status={{ status }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ num|fadigits }}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&amp;status={{ status }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" aria-label="صفحه بعد"><svg class="icon" aria-hidden="true"><use href="#i-chl"/></svg></a>{% endif %}
+  </nav>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg>
+  <div><b>فاکتوری پیدا نشد</b><p>{% if query or status != 'all' %}جستجو یا فیلتر را تغییر دهید.{% else %}اولین فاکتور را ثبت کنید.{% endif %}</p>
+    <button class="btn btn-primary" type="button" hx-get="{% url 'invoice_new' %}" hx-target="#drawer-content">فاکتور جدید</button></div></div>
+{% endif %}

@@ -1,0 +1,36 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["staticfiles", ".venv", "core/migrations"]
+
+[tool.ruff.format]
+# Deployment entry points stay byte-identical to what is live on the server.
+exclude = ["manage.py", "passenger_wsgi.py", "workshop/wsgi.py", "workshop/asgi.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S"]
+ignore = ["E501", "DJ001"]
+
+[tool.ruff.lint.per-file-ignores]
+"core/tests/*" = ["S101", "S105", "S106", "S603", "E702"]
+"core/management/commands/seed_demo.py" = ["S311"]
+"conftest.py" = ["S101"]
+"manage.py" = ["I001"]
+"passenger_wsgi.py" = ["I001", "E402"]
+"workshop/wsgi.py" = ["I001"]
+"workshop/asgi.py" = ["I001"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "workshop.test_settings"
+python_files = ["test_*.py"]
+testpaths = ["core/tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["core", "workshop"]
+omit = ["core/migrations/*", "core/tests/*", "workshop/asgi.py", "workshop/wsgi.py"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

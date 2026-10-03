@@ -1,39 +1,44 @@
-# core/management/commands/backup.py
-from django.core.management.base import BaseCommand
-from django.core.mail import EmailMessage
+"""Write a consistent copy of the SQLite database to a backups folder and prune old copies.
+
+    python manage.py backup                      # -> backups/backup-YYYYMMDD-HHMM.sqlite3
+    python manage.py backup --dir /safe/place --keep 30
+
+Schedule it with a cPanel cron job if automatic backups are wanted. The `backups/` folder is
+git-ignored; never commit database copies.
+"""
+
+from pathlib import Path
+
 from django.conf import settings
-import os
-import datetime
-import subprocess
+from django.core.management.base import BaseCommand, CommandError
+
+from core.services.backups import backup_filename, sqlite_snapshot
+
 
 class Command(BaseCommand):
-    help = 'بکاپ‌گیری از دیتابیس و ارسال به ایمیل'
+    help = "Create a consistent SQLite backup and keep only the newest N copies."
 
-    def handle(self, *args, **kwargs):
-        today = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M')
-        filename = f'backup_{today}.sql'
-        path = os.path.join('backups', filename)
-        os.makedirs('backups', exist_ok=True)
-
-        # گرفتن بکاپ از PostgreSQL
-        result = subprocess.run([
-            'pg_dump',
-            '-U', 'postgres',              # 👈 نام یوزر دیتابیس
-            '-d', 'miladworkshop',         # 👈 نام دیتابیس
-            '-f', path,
-        ], env={'PGPASSWORD': 'your_db_password'})  # 👈 رمز دیتابیس
-
-        if result.returncode != 0:
-            self.stdout.write(self.style.ERROR('❌ خطا در گرفتن بکاپ!'))
-            return
-
-        # ارسال فایل بکاپ به ایمیل
-        email = EmailMessage(
-            subject='📦 بکاپ دیتابیس',
-            body='فایل بکاپ دیتابیس به پیوست ارسال شد.',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=['youradmin@example.com'],
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--dir",
+            default=str(Path(settings.BASE_DIR) / "backups"),
+            help="Destination folder (default: <project>/backups)",
         )
-        email.attach_file(path)
-        email.send()
-        self.stdout.write(self.style.SUCCESS('✅ بکاپ گرفته شد و ایمیل شد!'))
+        parser.add_argument(
+            "--keep", type=int, default=14, help="How many copies to keep (default 14)"
+        )
+
+    def handle(self, *args, **options):
+        if options["keep"] < 1:
+            raise CommandError("--keep must be at least 1")
+        folder = Path(options["dir"])
+        folder.mkdir(parents=True, exist_ok=True)
+
+        target = folder / backup_filename()
+        target.write_bytes(sqlite_snapshot())
+        self.stdout.write(self.style.SUCCESS(f"Backup written: {target}"))
+
+        copies = sorted(folder.glob("backup-*.sqlite3"), key=lambda p: p.name, reverse=True)
+        for old in copies[options["keep"] :]:
+            old.unlink()
+            self.stdout.write(f"Removed old backup: {old.name}")

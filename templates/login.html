@@ -1,36 +1,54 @@
-{% extends "base.html" %}
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ورود · حساب کارگاه</title>
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script>try{var t=localStorage.getItem("hk-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+{% include "components/_icons.html" %}
+<div class="login">
+  <section class="login-art" aria-hidden="true">
+    <div class="brand"><span class="brand-mark"></span><div><b>حساب کارگاه</b><small>دفتر حساب</small></div></div>
+    <blockquote><span>هر تومان،</span><br><span><b>سر جای خودش.</b></span></blockquote>
+    <div class="sum"><b>فاکتور، دریافتی و هزینه</b>همه یک‌جا، همیشه دقیق</div>
+  </section>
 
-{% block title %}ورود به سیستم{% endblock %}
+  <main class="login-form">
+    <div class="brand" style="padding:0 0 var(--space-6)" id="m-brand"><span class="brand-mark" aria-hidden="true"></span><div><b>حساب کارگاه</b><small>دفتر حساب</small></div></div>
+    <h1>ورود به دفتر</h1>
+    <p class="lead">نام کاربری و گذرواژه را وارد کنید.</p>
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-4 col-sm-8">
-        <div class="card shadow rounded-4">
-            <div class="card-body">
-                <h4 class="text-center mb-4">ورود به سیستم</h4>
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>{{ message }}</span></div>
+      {% endfor %}
+    {% endif %}
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-danger py-2" role="alert">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="username" class="form-label">نام کاربری</label>
-                        <input type="text" name="username" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">رمز عبور</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100 rounded-pill">ورود</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field"><label for="username">نام کاربری</label>
+        <input class="in" id="username" name="username" autocomplete="username" autofocus required dir="ltr" style="text-align:end"></div>
+      <div class="field"><label for="password">گذرواژه</label>
+        <div class="pw"><input class="in" id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="icon-btn" type="button" id="reveal" aria-label="نمایش گذرواژه"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div></div>
+      <button class="btn btn-primary btn-block" type="submit">ورود</button>
+    </form>
+    <div class="login-foot"><span>ورود فقط برای کاربران کارگاه</span>
+      <button class="btn btn-ghost" type="button" data-theme-toggle aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>حالت تیره</span></button></div>
+  </main>
 </div>
-{% endblock %}
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+document.getElementById("reveal").addEventListener("click", function () {
+  var i = document.getElementById("password"), show = i.type === "password";
+  i.type = show ? "text" : "password";
+  this.setAttribute("aria-label", show ? "پنهان کردن گذرواژه" : "نمایش گذرواژه");
+});
+</script>
+</body>
+</html>

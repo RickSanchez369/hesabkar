@@ -1,107 +1,110 @@
 {% extends "base.html" %}
-{% load static %}
-{% load humanize %}
-{% load dict_filters %}
-{% load format_filters %}
-
-{% block title %}داشبورد مدیریت کارگاه{% endblock %}
+{% load ui %}
+{% block title %}داشبورد{% endblock %}
 
 {% block content %}
-<div class="dashboard">
-
-  <!-- خوش آمدگویی -->
-  <div class="welcome-box">
-    <h2 class="fw-bold mb-3">👋 خوش آمدی {{ request.user.username }}</h2>
-    <p>از اینجا می‌توانید موجودی، فاکتورها و گزارش‌های مالی خود را مشاهده و مدیریت کنید.</p>
+{% with k=dashboard.kpis %}
+<header class="page-head">
+  <div>
+    <div class="eyebrow"><i></i><span><bdi>{{ jalali_today|jdate }}</bdi> · {{ jalali_today.month|jmonth }} ماه</span></div>
+    <h1>سلام، {{ request.user.get_username }} <span>امروز چه ثبت کنیم؟</span></h1>
   </div>
+  <div class="head-actions">
+    <button class="btn btn-primary" type="button" hx-get="{% url 'invoice_new' %}" hx-target="#drawer-content"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>فاکتور جدید</span></button>
+    <a class="btn" href="{% url 'financial' %}"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span>گزارش مالی</span></a>
+  </div>
+</header>
 
-  <hr>
+<dl class="kpis" aria-label="خلاصه {{ jalali_today.month|jmonth }}">
+  <div class="kpi"><dt>فروش ماه</dt>
+    <dd><span class="v num">{{ k.sales|toman }}<small>تومان</small></span>
+      {% if k.sales_delta is not None %}<span class="d {% if k.sales_delta >= 0 %}up{% else %}down{% endif %}"><span>{% if k.sales_delta >= 0 %}+{% endif %}{{ k.sales_delta|fadigits }}٪ نسبت به ماه قبل</span></span>{% endif %}</dd></div>
+  <div class="kpi"><dt>هزینه‌ها</dt>
+    <dd><span class="v num">{{ k.expenses|toman }}<small>تومان</small></span>
+      {% if k.expenses_delta is not None %}<span class="d {% if k.expenses_delta > 0 %}down{% else %}up{% endif %}"><span>{% if k.expenses_delta >= 0 %}+{% endif %}{{ k.expenses_delta|fadigits }}٪ نسبت به ماه قبل</span></span>{% endif %}</dd></div>
+  <div class="kpi"><dt>دریافتی نقد</dt>
+    <dd><span class="v num">{{ k.received|toman }}<small>تومان</small></span>
+      {% if k.received_delta is not None %}<span class="d {% if k.received_delta >= 0 %}up{% else %}down{% endif %}"><span>{% if k.received_delta >= 0 %}+{% endif %}{{ k.received_delta|fadigits }}٪ نسبت به ماه قبل</span></span>{% endif %}</dd></div>
+  <div class="kpi debt"><dt>مانده بدهی مشتریان</dt>
+    <dd><span class="v num">{{ k.debt|toman }}<small>تومان</small></span>
+      <span class="d"><span>{{ k.open_invoices|fadigits }} فاکتور باز</span></span></dd></div>
+</dl>
 
-  <!-- بخش موجودی سنگ‌ها -->
-  <section class="section-block mt-4">
-    <h4 class="section-title mb-3">📦 موجودی سنگ‌ها</h4>
+<section class="quick-wrap" aria-label="میان‌برها" style="margin-bottom:var(--space-7)">
+  <div class="quick">
+    <button type="button" hx-get="{% url 'invoice_new' %}" hx-target="#drawer-content"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>فاکتور جدید<small>مشتری، طرح، سنگ</small></span></button>
+    <a href="{% url 'customers' %}"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span>ثبت پرداخت<small>تسویه از قدیمی‌ترین</small></span></a>
+    <a href="{% url 'expenses' %}"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>هزینه جدید<small>اجاره، مواد، حقوق</small></span></a>
+    <a href="{% url 'inventory' %}"><svg class="icon" aria-hidden="true"><use href="#i-stone"/></svg><span>حرکت سنگ<small>خرید یا مصرف</small></span></a>
+  </div>
+</section>
 
-    {% if stones %}
-      <table class="table table-bordered align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>نام سنگ</th>
-            <th>موجودی (کارتن)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for stone in stones %}
-          <tr>
-            <td>{{ stone.name }}</td>
-            <td>{{ stone.stock_box|smart_round }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <div class="alert alert-warning">هیچ سنگی ثبت نشده است.</div>
-    {% endif %}
+<div class="grid-2">
+  <section aria-labelledby="h-chart">
+    <div class="sec-head"><h2 id="h-chart">فروش و هزینه، شش ماه اخیر</h2>
+      <div class="legend"><span><i class="s"></i>فروش</span><span><i class="e"></i>هزینه</span><span>میلیون تومان</span></div></div>
+    {% include "components/_chart.html" with chart=dashboard.chart_lg cls="chart-lg" %}
+    {% include "components/_chart.html" with chart=dashboard.chart_sm cls="chart-sm" %}
   </section>
 
-  <hr>
-
-  <!-- لینک‌های سریع -->
-  <section class="quick-links mt-4">
-    <h4 class="section-title mb-3">🚀 دسترسی سریع</h4>
-    <div class="d-flex flex-wrap gap-3">
-      <a class="btn btn-outline-primary" href="{% url 'invoices' %}">🧾 فاکتور فروش</a>
-      <a class="btn btn-outline-success" href="{% url 'customers' %}">👤 مشتری‌ها</a>
-      <a class="btn btn-outline-danger" href="{% url 'expenses' %}">💰 هزینه‌ها</a>
-      <a class="btn btn-outline-warning" href="{% url 'inventory' %}">🏬 انبار</a>
-      <a class="btn btn-outline-info" href="{% url 'financial' %}">📊 گزارش مالی</a>
-      <a class="btn btn-outline-secondary" href="{% url 'download_backup' %}">📥 دانلود بکاپ دیتابیس</a>
-    </div>
+  <section aria-labelledby="h-att">
+    <div class="sec-head"><h2 id="h-att">نیازمند توجه</h2><span class="meta">{{ dashboard.attention_count|fadigits }} مورد</span></div>
+    <ul class="att">
+      {% for row in dashboard.checks_due %}
+      <li>
+        <span class="tag{% if row.days_left > 14 %} ok{% endif %}">{% if row.days_left < 0 %}{{ row.days_abs|fadigits }} روز گذشته{% elif row.days_left == 0 %}امروز{% else %}{{ row.days_abs|fadigits }} روز دیگر{% endif %}</span>
+        <div><b class="clip">چک {{ row.customer.name }}</b><small>سررسید <bdi>{{ row.due|jdate }}</bdi> · فاکتور <bdi>{{ row.invoice.invoice_number }}</bdi></small></div>
+        <span class="amt num">{{ row.amount|toman }}</span>
+      </li>
+      {% endfor %}
+      {% for stone in dashboard.low_stock %}
+      <li><span class="tag">کم‌موجود</span><div><b>{{ stone.name }}</b><small>زیر حداقل انبار</small></div><span class="amt num">{{ stone.stock_box|qty }} <small class="muted" style="font-weight:400">کارتن</small></span></li>
+      {% endfor %}
+      {% if not dashboard.checks_due and not dashboard.low_stock %}
+      <li><div><b>همه‌چیز مرتب است</b><small>چک سررسیدشونده یا کمبود موجودی نیست.</small></div></li>
+      {% endif %}
+    </ul>
   </section>
-
-  <hr>
-
-  <!-- آخرین فاکتورهای فروش -->
-  <section class="section-block mt-4">
-    <h4 class="section-title mb-3">🧾 آخرین فاکتورهای فروش</h4>
-
-    {% if latest_invoices %}
-      <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th>تاریخ</th>
-              <th>مشتری</th>
-              <th>طرح</th>
-              <th>قواره</th>
-              <th>جمع کل</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for invoice in latest_invoices %}
-            <tr>
-              <td>{{ invoice.date }}</td>
-              <td>{{ invoice.customer.name }}</td>
-              <td>{{ invoice.design.title }}</td>
-              <td>{{ invoice.quantity }}</td>
-              <td>{{ invoice.total_price|comma }} تومان</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="alert alert-info text-center">هنوز فاکتوری ثبت نشده است.</div>
-    {% endif %}
-  </section>
-
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-  // هر اسکریپت اختصاصی داشبورد را می‌توان اینجا اضافه کرد
-  document.addEventListener("DOMContentLoaded", function() {
-    console.log("Dashboard loaded successfully!");
-  });
-</script>
+<div class="grid-2">
+  <section aria-labelledby="h-recent">
+    <div class="sec-head"><h2 id="h-recent">آخرین فاکتورها</h2><a class="link" href="{% url 'invoices' %}">همه فاکتورها</a></div>
+    {% if dashboard.recent_invoices %}
+    <div class="table-wrap">
+    <table class="ledger">
+      <thead><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th class="n">مبلغ کل</th><th class="n">مانده</th></tr></thead>
+      <tbody>
+      {% for inv in dashboard.recent_invoices %}
+        <tr><td class="inv"><bdi>{{ inv.invoice_number }}</bdi></td><td><bdi>{{ inv.date|jdate }}</bdi></td><td><span class="clip">{{ inv.customer.name }}</span></td>
+          <td class="n num">{{ inv.total_price|toman }}</td><td class="n num rem {% if inv.remaining_debt %}owe{% else %}zero{% endif %}">{{ inv.remaining_debt|toman_dash }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="cards">
+      {% for inv in dashboard.recent_invoices %}
+      <div class="ledger-card"><span class="t">{{ inv.customer.name }}</span><span class="a num">{{ inv.total_price|toman }}</span>
+        <span class="s"><bdi>{{ inv.invoice_number }}</bdi> · <bdi>{{ inv.date|jdate }}</bdi></span>
+        <span class="b {% if inv.remaining_debt %}owe num{% endif %}">{% if inv.remaining_debt %}مانده {{ inv.remaining_debt|toman }}{% else %}<span class="st paid">تسویه</span>{% endif %}</span></div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg><div><b>هنوز فاکتوری ثبت نشده</b><p>اولین فاکتور را ثبت کنید تا اینجا دیده شود.</p>
+      <button class="btn btn-primary" type="button" hx-get="{% url 'invoice_new' %}" hx-target="#drawer-content">فاکتور جدید</button></div></div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="h-debt">
+    <div class="sec-head"><h2 id="h-debt">بیشترین بدهی</h2><a class="link" href="{% url 'customers' %}">مشتریان</a></div>
+    <ul class="att">
+      {% for c in dashboard.top_debtors %}
+      <li style="grid-template-columns:1fr auto"><div><b class="clip">{{ c.name }}</b><small><bdi>{{ c.phone }}</bdi></small></div><span class="amt num" style="color:var(--color-accent)">{{ c.debt|toman }}</span></li>
+      {% empty %}
+      <li style="grid-template-columns:1fr"><div><b>بدهی معوقی نیست</b><small>همه‌ی مشتریان تسویه‌اند.</small></div></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endwith %}
 {% endblock %}

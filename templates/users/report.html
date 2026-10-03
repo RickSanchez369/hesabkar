@@ -1,145 +1,43 @@
 {% extends "base.html" %}
-{% load humanize %}
-{% load dict_filters %}
-
+{% load ui %}
 {% block title %}آمار کاربران{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <h4 class="mb-4 text-center">👥 آمار واقعی دریافتی کاربران</h4>
+<header class="page-head">
+  <div><div class="eyebrow"><i></i><span>گزارش</span></div><h1>آمار کاربران</h1></div>
+</header>
 
-    <!-- فرم فیلتر تاریخ -->
-    <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-            <form method="get" class="d-flex flex-wrap align-items-center gap-2 m-0 w-100">
-                <span>از</span>
-                <input type="text" name="start_date" class="form-control jalali-datepicker w-auto"
-                       placeholder="تاریخ شروع" value="{{ request.GET.start_date }}">
-                <span>تا</span>
-                <input type="text" name="end_date" class="form-control jalali-datepicker w-auto"
-                       placeholder="تاریخ پایان" value="{{ request.GET.end_date }}">
-                <button class="btn btn-outline-primary" type="submit">🔍 فیلتر</button>
-            </form>
-        </div>
-    </div>
+<form class="filters" role="search" method="get">
+  <div class="field half"><label for="sd">از تاریخ</label><input class="in" id="sd" name="start_date" value="{{ start_date|default:'' }}" placeholder="۱۴۰۵/۰۶/۰۱" inputmode="numeric" dir="ltr" autocomplete="off"></div>
+  <div class="field half"><label for="ed">تا تاریخ</label><input class="in" id="ed" name="end_date" value="{{ end_date|default:'' }}" placeholder="۱۴۰۵/۰۷/۱۱" inputmode="numeric" dir="ltr" autocomplete="off"></div>
+  <button class="btn" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>اعمال فیلتر</span></button>
+  {% if start_date or end_date %}<a class="btn btn-ghost" href="{% url 'user_report' %}">پاک کردن</a>{% endif %}
+</form>
 
-    <!-- جدول کاربران -->
-    <div class="table-responsive mb-4">
-        <table class="table table-bordered table-hover align-middle text-center table-striped">
-            <thead class="table-light">
-                <tr>
-                    <th>کاربر</th>
-                    <th>💰 دریافتی واقعی</th>
-                    <th>💸 مجموع هزینه</th>
-                    <th>📄 تعداد چک</th>
-                    <th>👁️ جزییات</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in user_data %}
-                    <tr>
-                        <td>{{ item.user.username }}</td>
-                        <td class="text-success fw-bold">{{ item.net_received|comma }} تومان</td>
-                        <td class="text-danger fw-bold">{{ item.total_expenses|comma }} تومان</td>
-                        <td>{{ item.check_count }}</td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-dark" data-bs-toggle="collapse"
-                                    data-bs-target="#details{{ item.user.id }}">
-                                مشاهده
-                            </button>
-                        </td>
-                    </tr>
-
-                    <!-- جزئیات collapse -->
-                    <tr class="collapse" id="details{{ item.user.id }}">
-                        <td colspan="5" class="p-3 rounded-3 border bg-light">
-                            <div class="row g-3">
-
-                                <!-- فاکتورها -->
-                                <div class="col-md-6">
-                                    <div class="card h-100 shadow-sm">
-                                        <div class="card-header bg-light">🧾 فاکتورهای فروش</div>
-                                        <div class="card-body table-responsive">
-                                            <table class="table table-sm table-bordered text-center align-middle">
-                                                <thead class="table-light">
-                                                    <tr>
-                                                        <th>تاریخ</th>
-                                                        <th>مشتری</th>
-                                                        <th>جمع کل</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {% for invoice in item.invoices %}
-                                                        <tr>
-                                                            <td>{{ invoice.date }}</td>
-                                                            <td>{{ invoice.customer.name }}</td>
-                                                            <td>{{ invoice.total_price|comma }}</td>
-                                                        </tr>
-                                                    {% empty %}
-                                                        <tr><td colspan="3" class="text-muted">فاکتوری ثبت نشده</td></tr>
-                                                    {% endfor %}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- هزینه‌ها -->
-                                <div class="col-md-6">
-                                    <div class="card h-100 shadow-sm">
-                                        <div class="card-header bg-light">💸 هزینه‌های ثبت‌شده</div>
-                                        <div class="card-body table-responsive">
-                                            <table class="table table-sm table-bordered text-center align-middle">
-                                                <thead class="table-light">
-                                                    <tr>
-                                                        <th>تاریخ</th>
-                                                        <th>دلیل</th>
-                                                        <th>مبلغ</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {% for expense in item.expenses %}
-                                                        <tr>
-                                                            <td>{{ expense.date }}</td>
-                                                            <td>{{ expense.note }}</td>
-                                                            <td>{{ expense.amount|comma }}</td>
-                                                        </tr>
-                                                    {% empty %}
-                                                        <tr><td colspan="3" class="text-muted">هزینه‌ای ثبت نشده</td></tr>
-                                                    {% endfor %}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- چک‌ها -->
-                                {% if item.check_count > 0 %}
-                                <div class="col-12">
-                                    <div class="card shadow-sm mt-3">
-                                        <div class="card-header bg-warning text-dark">📄 چک‌های ثبت‌شده</div>
-                                        <div class="card-body">
-                                            <ul class="list-group">
-                                                {% for ch in item.checks %}
-                                                <li class="list-group-item d-flex justify-content-between">
-                                                    <span>تاریخ: {{ ch.date }}</span>
-                                                    <span>توضیح: {{ ch.note }}</span>
-                                                </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endif %}
-
-                            </div>
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="5" class="text-muted">هیچ کاربری یافت نشد.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+{% for item in user_data %}
+<details class="row">
+  <summary>
+    <div><b class="clip">{{ item.user.get_username }}</b></div>
+    <div class="col"><span class="col-h">دریافتی واقعی</span><span class="num">{{ item.net_received|toman_dash }}</span></div>
+    <div class="col"><span class="col-h">مجموع هزینه</span><span class="num">{{ item.total_expenses|toman_dash }}</span></div>
+    <div class="col"><span class="col-h">تعداد چک</span><span class="num">{{ item.check_count|fadigits }}</span></div>
+    <svg class="icon twist" aria-hidden="true"><use href="#i-chl"/></svg>
+  </summary>
+  <div class="inner"><div class="grid-2" style="gap:var(--space-5)">
+    <div><div class="sec-head"><h2>فاکتورهای صادرشده</h2><span class="meta">{{ item.invoices|length|fadigits }}</span></div>
+      {% if item.invoices %}<table class="ledger"><thead><tr><th>تاریخ</th><th>مشتری</th><th class="n">جمع کل</th></tr></thead>
+        <tbody>{% for inv in item.invoices %}<tr><td><bdi>{{ inv.date|jdate }}</bdi></td><td><span class="clip">{{ inv.customer.name }}</span></td><td class="n num">{{ inv.total_price|toman }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="muted">فاکتوری ثبت نشده.</p>{% endif %}</div>
+    <div><div class="sec-head"><h2>هزینه‌های ثبت‌شده</h2><span class="meta">{{ item.expenses|length|fadigits }}</span></div>
+      {% if item.expenses %}<table class="ledger"><thead><tr><th>تاریخ</th><th>دلیل</th><th class="n">مبلغ</th></tr></thead>
+        <tbody>{% for e in item.expenses %}<tr><td><bdi>{{ e.date|jdate }}</bdi></td><td><span class="clip">{{ e.note|default:"—" }}</span></td><td class="n num">{{ e.amount|toman }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="muted">هزینه‌ای ثبت نشده.</p>{% endif %}</div>
+  </div>
+  {% if item.checks %}<div class="sec-head" style="margin-top:var(--space-5)"><h2>چک‌ها</h2></div>
+    <ul class="att">{% for ch in item.checks %}<li style="grid-template-columns:auto 1fr"><span class="tag ok"><bdi>{{ ch.date|jdate }}</bdi></span><div><small>{{ ch.note }}</small></div></li>{% endfor %}</ul>{% endif %}
+  </div>
+</details>
+{% empty %}
+<div class="empty"><svg class="icon" aria-hidden="true"><use href="#i-empty"/></svg><div><b>کاربری پیدا نشد</b></div></div>
+{% endfor %}
 {% endblock %}

@@ -25,3 +25,11 @@ staticfiles/
 .venv/
 venv/
 .claude/settings.local.json
+
+# test/tool caches
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.venv42/

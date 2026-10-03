@@ -1,19 +1,21 @@
-from django import template
-from django.utils.safestring import mark_safe
+import datetime
+
 import jdatetime
+from django import template
 
 register = template.Library()
 
+
 @register.filter
 def jformat(value, date_format="%Y/%m/%d"):
-    """
-    تبدیل یک تاریخ میلادی به تاریخ شمسی با فرمت دلخواه
-    """
+    """Format a date (Jalali or Gregorian) as a Jalali string; falls back to str(value)."""
     if not value:
         return ""
-
     try:
-        j_date = jdatetime.date.fromgregorian(date=value)
-        return j_date.strftime(date_format)
-    except Exception as e:
-        return str(value)  # fallback در صورت بروز خطا
+        if isinstance(value, datetime.datetime):
+            value = value.date()
+        if isinstance(value, datetime.date):
+            value = jdatetime.date.fromgregorian(date=value)
+        return value.strftime(date_format)
+    except (AttributeError, ValueError, TypeError):
+        return str(value)
